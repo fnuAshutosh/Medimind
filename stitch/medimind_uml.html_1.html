@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediMind — UML User Flow</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050c14;
+    --surface: #0a1628;
+    --surface2: #0f2040;
+    --border: #1a3a5c;
+    --accent: #00d4ff;
+    --accent2: #7b4fff;
+    --accent3: #00ff9d;
+    --warn: #ff6b35;
+    --text: #e2eaf4;
+    --muted: #5a7a99;
+    --white: #ffffff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  header {
+    position: relative;
+    z-index: 10;
+    padding: 32px 48px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(180deg, rgba(0,212,255,0.05) 0%, transparent 100%);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-icon {
+    width: 40px; height: 40px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+
+  .logo-text {
+    font-family: 'Space Mono', monospace;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--white);
+    letter-spacing: -0.5px;
+  }
+
+  .logo-sub {
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-weight: 300;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--surface);
+    padding: 4px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+
+  .tab {
+    padding: 8px 18px;
+    border-radius: 7px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+
+  .tab.active {
+    background: linear-gradient(135deg, rgba(0,212,255,0.2), rgba(123,79,255,0.2));
+    color: var(--accent);
+    border: 1px solid rgba(0,212,255,0.3);
+  }
+
+  .tab:hover:not(.active) {
+    color: var(--text);
+    background: var(--surface2);
+  }
+
+  main {
+    position: relative;
+    z-index: 5;
+    padding: 40px 48px;
+  }
+
+  .diagram-container { display: none; }
+  .diagram-container.active { display: block; animation: fadeIn 0.3s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ====== SEQUENCE DIAGRAM ====== */
+  .seq-wrap {
+    overflow-x: auto;
+    padding-bottom: 16px;
+  }
+
+  .seq-diagram {
+    min-width: 1100px;
+    position: relative;
+  }
+
+  .seq-actors {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 0;
+    margin-bottom: 0;
+  }
+
+  .actor-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+  }
+
+  .actor-box {
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    text-align: center;
+    border: 1px solid;
+    min-width: 100px;
+    max-width: 120px;
+    line-height: 1.4;
+    position: relative;
+    z-index: 2;
+  }
+
+  .actor-line {
+    width: 2px;
+    flex: 1;
+    min-height: 600px;
+    position: relative;
+  }
+
+  /* Actor themes */
+  .actor-physician { background: rgba(0,212,255,0.1); border-color: var(--accent); color: var(--accent); }
+  .actor-line-physician { background: rgba(0,212,255,0.25); }
+
+  .actor-gateway { background: rgba(255,107,53,0.1); border-color: var(--warn); color: var(--warn); }
+  .actor-line-gateway { background: rgba(255,107,53,0.25); }
+
+  .actor-eventbridge { background: rgba(255,200,50,0.1); border-color: #ffc832; color: #ffc832; }
+  .actor-line-eventbridge { background: rgba(255,200,50,0.25); }
+
+  .actor-triage { background: rgba(0,255,157,0.1); border-color: var(--accent3); color: var(--accent3); }
+  .actor-line-triage { background: rgba(0,255,157,0.25); }
+
+  .actor-diagnosis { background: rgba(123,79,255,0.1); border-color: var(--accent2); color: var(--accent2); }
+  .actor-line-diagnosis { background: rgba(123,79,255,0.25); }
+
+  .actor-sagemaker { background: rgba(255,107,53,0.1); border-color: #ff9f1c; color: #ff9f1c; }
+  .actor-line-sagemaker { background: rgba(255,159,28,0.25); }
+
+  .actor-nim { background: rgba(0,212,255,0.1); border-color: #76e5fc; color: #76e5fc; }
+  .actor-line-nim { background: rgba(118,229,252,0.25); }
+
+  .actor-coord { background: rgba(255,182,193,0.1); border-color: #ffb6c1; color: #ffb6c1; }
+  .actor-line-coord { background: rgba(255,182,193,0.25); }
+
+  /* Sequence steps */
+  .seq-steps {
+    position: absolute;
+    top: 80px;
+    left: 0; right: 0;
+  }
+
+  .seq-step {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    left: 0; right: 0;
+  }
+
+  .seq-arrow {
+    position: absolute;
+    height: 2px;
+    display: flex;
+    align-items: center;
+  }
+
+  .seq-arrow::after {
+    content: '▶';
+    position: absolute;
+    right: -8px;
+    font-size: 10px;
+    top: -5px;
+  }
+
+  .seq-label {
+    position: absolute;
+    font-size: 10px;
+    font-family: 'Space Mono', monospace;
+    white-space: nowrap;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  .seq-time {
+    position: absolute;
+    left: -48px;
+    font-size: 10px;
+    font-family: 'Space Mono', monospace;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  /* ====== FLOW / ACTIVITY DIAGRAM ====== */
+  .flow-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  .flow-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .flow-panel::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+
+  .flow-panel.cyan::before { background: linear-gradient(90deg, var(--accent), transparent); }
+  .flow-panel.purple::before { background: linear-gradient(90deg, var(--accent2), transparent); }
+  .flow-panel.green::before { background: linear-gradient(90deg, var(--accent3), transparent); }
+  .flow-panel.orange::before { background: linear-gradient(90deg, var(--warn), transparent); }
+
+  .panel-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .panel-title .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+  }
+
+  .flow-nodes {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    align-items: flex-start;
+  }
+
+  .flow-node {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    width: 100%;
+    position: relative;
+  }
+
+  .flow-node:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 19px;
+    top: 44px;
+    width: 2px;
+    height: 24px;
+    background: var(--border);
+  }
+
+  .node-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+    border: 1px solid;
+    margin-bottom: 24px;
+  }
+
+  .node-icon.cyan { background: rgba(0,212,255,0.1); border-color: rgba(0,212,255,0.4); }
+  .node-icon.purple { background: rgba(123,79,255,0.1); border-color: rgba(123,79,255,0.4); }
+  .node-icon.green { background: rgba(0,255,157,0.1); border-color: rgba(0,255,157,0.4); }
+  .node-icon.orange { background: rgba(255,107,53,0.1); border-color: rgba(255,107,53,0.4); }
+  .node-icon.yellow { background: rgba(255,200,50,0.1); border-color: rgba(255,200,50,0.4); }
+
+  .node-content { flex: 1; }
+  .node-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--white);
+    margin-bottom: 3px;
+  }
+  .node-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .node-tag {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+
+  .tag-cyan { background: rgba(0,212,255,0.15); color: var(--accent); }
+  .tag-purple { background: rgba(123,79,255,0.15); color: var(--accent2); }
+  .tag-green { background: rgba(0,255,157,0.15); color: var(--accent3); }
+  .tag-orange { background: rgba(255,107,53,0.15); color: var(--warn); }
+  .tag-yellow { background: rgba(255,200,50,0.15); color: #ffc832; }
+
+  /* ====== USE CASE DIAGRAM ====== */
+  .usecase-wrap { position: relative; }
+
+  .uc-header {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+
+  .uc-header h2 {
+    font-family: 'Space Mono', monospace;
+    font-size: 22px;
+    color: var(--white);
+    margin-bottom: 8px;
+  }
+
+  .uc-header p { color: var(--muted); font-size: 14px; }
+
+  .uc-system {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    padding: 40px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .uc-system::before {
+    content: 'MediMind Agentic Platform';
+    position: absolute;
+    top: 12px; left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .uc-grid {
+    display: grid;
+    grid-template-columns: 160px 1fr 160px;
+    gap: 32px;
+    align-items: center;
+    margin-top: 20px;
+  }
+
+  .uc-actors-left, .uc-actors-right {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    align-items: center;
+  }
+
+  .uc-actor {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .uc-actor:hover { transform: scale(1.05); }
+
+  .uc-actor-icon {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    border: 2px solid;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    background: var(--surface2);
+  }
+
+  .uc-actor-name {
+    font-size: 11px;
+    font-weight: 600;
+    text-align: center;
+    letter-spacing: 0.5px;
+  }
+
+  .uc-usecases {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 14px;
+  }
+
+  .uc-case {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 10px 14px;
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 1.4;
+    transition: all 0.2s;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .uc-case:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(0,212,255,0.05);
+    transform: scale(1.02);
+  }
+
+  .uc-case.hl-cyan { border-color: rgba(0,212,255,0.4); color: var(--accent); }
+  .uc-case.hl-purple { border-color: rgba(123,79,255,0.4); color: var(--accent2); }
+  .uc-case.hl-green { border-color: rgba(0,255,157,0.4); color: var(--accent3); }
+  .uc-case.hl-orange { border-color: rgba(255,107,53,0.4); color: var(--warn); }
+  .uc-case.hl-yellow { border-color: rgba(255,200,50,0.4); color: #ffc832; }
+
+  /* ====== TIMELINE DIAGRAM ====== */
+  .timeline-wrap { position: relative; }
+
+  .timeline-header {
+    margin-bottom: 32px;
+  }
+
+  .timeline-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 18px;
+    color: var(--white);
+    margin-bottom: 6px;
+  }
+
+  .timeline-sub { color: var(--muted); font-size: 13px; }
+
+  .timeline-bar-header {
+    display: flex;
+    margin-bottom: 12px;
+    padding-left: 220px;
+    gap: 0;
+  }
+
+  .time-tick {
+    flex: 1;
+    font-size: 10px;
+    font-family: 'Space Mono', monospace;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .timeline-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 14px;
+    gap: 12px;
+    position: relative;
+  }
+
+  .timeline-row-label {
+    width: 208px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .tl-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .tl-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .tl-track {
+    flex: 1;
+    height: 32px;
+    background: var(--surface2);
+    border-radius: 6px;
+    position: relative;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .tl-bar {
+    position: absolute;
+    top: 4px;
+    height: 24px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 600;
+    color: rgba(0,0,0,0.8);
+    font-family: 'Space Mono', monospace;
+    white-space: nowrap;
+    overflow: hidden;
+    transition: all 0.3s;
+  }
+
+  .tl-bar:hover { filter: brightness(1.2); }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 28px;
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .legend-dot {
+    width: 12px; height: 12px;
+    border-radius: 3px;
+  }
+
+  /* Section heading */
+  .section-heading {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 24px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-heading::before {
+    content: '';
+    width: 24px; height: 2px;
+    background: var(--accent);
+  }
+
+  /* Sequence SVG diagram */
+  .svg-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px;
+    overflow-x: auto;
+  }
+
+  svg text { font-family: 'DM Sans', sans-serif; }
+  svg .mono { font-family: 'Space Mono', monospace; }
+
+  /* Responsive note */
+  .scroll-note {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.25);
+    color: var(--accent);
+    margin-left: 8px;
+  }
+
+  /* Pulse animation for live indicator */
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .pulse { animation: pulse 2s infinite; }
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🧠</div>
+    <div>
+      <div class="logo-text">MediMind</div>
+      <div class="logo-sub">Agentic Clinical Intelligence</div>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('sequence')">Sequence</button>
+    <button class="tab" onclick="showTab('activity')">Activity Flow</button>
+    <button class="tab" onclick="showTab('usecase')">Use Case</button>
+    <button class="tab" onclick="showTab('timeline')">Timeline</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ SEQUENCE DIAGRAM ============ -->
+  <div id="tab-sequence" class="diagram-container active">
+    <div class="section-heading">UML Sequence Diagram — ER Admission to Care Plan</div>
+    <div class="scroll-note">↔ Scroll horizontally if needed on smaller screens</div>
+    <div class="svg-wrap">
+      <svg width="1060" height="780" viewBox="0 0 1060 780" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrowBlue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#00d4ff"/>
+          </marker>
+          <marker id="arrowGreen" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#00ff9d"/>
+          </marker>
+          <marker id="arrowPurple" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#7b4fff"/>
+          </marker>
+          <marker id="arrowOrange" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#ff9f1c"/>
+          </marker>
+          <marker id="arrowCyan" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#76e5fc"/>
+          </marker>
+          <marker id="arrowPink" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#ffb6c1"/>
+          </marker>
+          <marker id="arrowYellow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#ffc832"/>
+          </marker>
+        </defs>
+
+        <!-- Background -->
+        <rect width="1060" height="780" fill="#0a1628" rx="10"/>
+
+        <!-- Swimlane backgrounds -->
+        <rect x="0" y="80" width="1060" height="700" fill="rgba(0,0,0,0.2)" rx="0"/>
+
+        <!-- Actor positions: x centers at 65,190,315,440,565,690,815,940 -->
+
+        <!-- Actor Boxes -->
+        <!-- Physician -->
+        <rect x="15" y="12" width="100" height="60" rx="8" fill="rgba(0,212,255,0.08)" stroke="#00d4ff" stroke-width="1.5"/>
+        <text x="65" y="36" text-anchor="middle" fill="#00d4ff" font-size="10" font-weight="700">👨‍⚕️</text>
+        <text x="65" y="52" text-anchor="middle" fill="#00d4ff" font-size="10" font-weight="600">CLINICIAN</text>
+        <text x="65" y="64" text-anchor="middle" fill="#5a7a99" font-size="9">(EHR / UI)</text>
+
+        <!-- EventBridge -->
+        <rect x="140" y="12" width="100" height="60" rx="8" fill="rgba(255,200,50,0.08)" stroke="#ffc832" stroke-width="1.5"/>
+        <text x="190" y="36" text-anchor="middle" fill="#ffc832" font-size="10" font-weight="700">⚡</text>
+        <text x="190" y="52" text-anchor="middle" fill="#ffc832" font-size="10" font-weight="600">EVENTBRIDGE</text>
+        <text x="190" y="64" text-anchor="middle" fill="#5a7a99" font-size="9">(AWS)</text>
+
+        <!-- HealthLake -->
+        <rect x="265" y="12" width="100" height="60" rx="8" fill="rgba(255,107,53,0.08)" stroke="#ff6b35" stroke-width="1.5"/>
+        <text x="315" y="36" text-anchor="middle" fill="#ff6b35" font-size="10" font-weight="700">🏥</text>
+        <text x="315" y="52" text-anchor="middle" fill="#ff6b35" font-size="10" font-weight="600">HEALTHLAKE</text>
+        <text x="315" y="64" text-anchor="middle" fill="#5a7a99" font-size="9">(FHIR)</text>
+
+        <!-- Triage Agent -->
+        <rect x="390" y="12" width="100" height="60" rx="8" fill="rgba(0,255,157,0.08)" stroke="#00ff9d" stroke-width="1.5"/>
+        <text x="440" y="36" text-anchor="middle" fill="#00ff9d" font-size="10" font-weight="700">🚨</text>
+        <text x="440" y="52" text-anchor="middle" fill="#00ff9d" font-size="10" font-weight="600">TRIAGE AGENT</text>
+        <text x="440" y="64" text-anchor="middle" fill="#5a7a99" font-size="9">(NVIDIA)</text>
+
+        <!-- SageMaker -->
+        <rect x="515" y="12" width="100" height="60" rx="8" fill="rgba(255,159,28,0.08)" stroke="#ff9f1c" stroke-width="1.5"/>
+        <text x="565" y="36" text-anchor="middle" fill="#ff9f1c" font-size="10" font-weight="700">📊</text>
+        <text x="565" y="52" text-anchor="middle" fill="#ff9f1c" font-size="10" font-weight="600">SAGEMAKER</text>
+        <text x="565" y="64" text-anchor="middle" fill="#5a7a99" font-size="9">(ML Models)</text>
+
+        <!-- Diagnosis Agent -->
+        <rect x="640" y="12" width="100" height="60" rx="8" fill="rgba(123,79,255,0.08)" stroke="#7b4fff" stroke-width="1.5"/>
+        <text x="690" y="36" text-anchor="middle" fill="#7b4fff" font-size="10" font-weight="700">🔬</text>
+        <text x="690" y="52" text-anchor="middle" fill="#7b4fff" font-size="10" font-weight="600">DIAG AGENT</text>
+        <text x="690" y="64" text-anchor="middle" fill="#5a7a99" font-size="9">(NVIDIA)</text>
+
+        <!-- NIM LLM -->
+        <rect x="765" y="12" width="100" height="60" rx="8" fill="rgba(118,229,252,0.08)" stroke="#76e5fc" stroke-width="1.5"/>
+        <text x="815" y="36" text-anchor="middle" fill="#76e5fc" font-size="10" font-weight="700">🤖</text>
+        <text x="815" y="52" text-anchor="middle" fill="#76e5fc" font-size="10" font-weight="600">NVIDIA NIM</text>
+        <text x="815" y="64" text-anchor="middle" fill="#5a7a99" font-size="9">(LLM)</text>
+
+        <!-- Care Coord -->
+        <rect x="890" y="12" width="100" height="60" rx="8" fill="rgba(255,182,193,0.08)" stroke="#ffb6c1" stroke-width="1.5"/>
+        <text x="940" y="36" text-anchor="middle" fill="#ffb6c1" font-size="10" font-weight="700">📋</text>
+        <text x="940" y="52" text-anchor="middle" fill="#ffb6c1" font-size="10" font-weight="600">CARE COORD</text>
+        <text x="940" y="64" text-anchor="middle" fill="#5a7a99" font-size="9">(NVIDIA)</text>
+
+        <!-- Lifelines -->
+        <line x1="65" y1="72" x2="65" y2="775" stroke="rgba(0,212,255,0.2)" stroke-width="1.5" stroke-dasharray="4,4"/>
+        <line x1="190" y1="72" x2="190" y2="775" stroke="rgba(255,200,50,0.2)" stroke-width="1.5" stroke-dasharray="4,4"/>
+        <line x1="315" y1="72" x2="315" y2="775" stroke="rgba(255,107,53,0.2)" stroke-width="1.5" stroke-dasharray="4,4"/>
+        <line x1="440" y1="72" x2="440" y2="775" stroke="rgba(0,255,157,0.2)" stroke-width="1.5" stroke-dasharray="4,4"/>
+        <line x1="565" y1="72" x2="565" y2="775" stroke="rgba(255,159,28,0.2)" stroke-width="1.5" stroke-dasharray="4,4"/>
+        <line x1="690" y1="72" x2="690" y2="775" stroke="rgba(123,79,255,0.2)" stroke-width="1.5" stroke-dasharray="4,4"/>
+        <line x1="815" y1="72" x2="815" y2="775" stroke="rgba(118,229,252,0.2)" stroke-width="1.5" stroke-dasharray="4,4"/>
+        <line x1="940" y1="72" x2="940" y2="775" stroke="rgba(255,182,193,0.2)" stroke-width="1.5" stroke-dasharray="4,4"/>
+
+        <!-- STEP 1: Clinician admits patient -->
+        <rect x="5" y="90" width="20" height="620" rx="3" fill="rgba(0,212,255,0.25)" stroke="#00d4ff" stroke-width="1"/>
+        <text x="20" y="107" text-anchor="middle" font-size="8" fill="#00d4ff" font-weight="700" transform="rotate(-90,20,107) translate(-90,0)">ACTIVE</text>
+
+        <!-- T+0 -->
+        <rect x="0" y="97" width="48" height="16" rx="3" fill="rgba(0,212,255,0.15)" stroke="#00d4ff" stroke-width="0.5"/>
+        <text x="24" y="109" text-anchor="middle" fill="#00d4ff" font-size="9" font-weight="700" class="mono">T+0s</text>
+        <!-- Arrow: Clinician → EventBridge -->
+        <line x1="75" y1="105" x2="182" y2="105" stroke="#00d4ff" stroke-width="1.5" marker-end="url(#arrowBlue)"/>
+        <rect x="90" y="93" width="80" height="14" rx="3" fill="#0a1628"/>
+        <text x="130" y="103" text-anchor="middle" fill="#00d4ff" font-size="10" class="mono">FHIR Admission</text>
+
+        <!-- T+1 -->
+        <rect x="0" y="128" width="48" height="16" rx="3" fill="rgba(255,200,50,0.1)" stroke="#ffc832" stroke-width="0.5"/>
+        <text x="24" y="140" text-anchor="middle" fill="#ffc832" font-size="9" font-weight="700" class="mono">T+1s</text>
+        <!-- Arrow: EventBridge → HealthLake -->
+        <line x1="200" y1="136" x2="307" y2="136" stroke="#ffc832" stroke-width="1.5" marker-end="url(#arrowYellow)"/>
+        <rect x="210" y="124" width="85" height="14" rx="3" fill="#0a1628"/>
+        <text x="252" y="134" text-anchor="middle" fill="#ffc832" font-size="10" class="mono">Fetch FHIR Record</text>
+
+        <!-- T+2 -->
+        <rect x="0" y="158" width="48" height="16" rx="3" fill="rgba(255,107,53,0.1)" stroke="#ff6b35" stroke-width="0.5"/>
+        <text x="24" y="170" text-anchor="middle" fill="#ff6b35" font-size="9" font-weight="700" class="mono">T+2s</text>
+        <!-- Arrow: EventBridge → Triage Agent -->
+        <line x1="200" y1="166" x2="432" y2="166" stroke="#ffc832" stroke-width="1.5" marker-end="url(#arrowGreen)"/>
+        <rect x="270" y="154" width="95" height="14" rx="3" fill="#0a1628"/>
+        <text x="317" y="164" text-anchor="middle" fill="#00ff9d" font-size="10" class="mono">Trigger TriageAgent</text>
+
+        <!-- Triage activation box -->
+        <rect x="430" y="158" width="20" height="180" rx="3" fill="rgba(0,255,157,0.2)" stroke="#00ff9d" stroke-width="1"/>
+
+        <!-- T+3 -->
+        <rect x="0" y="192" width="48" height="16" rx="3" fill="rgba(0,255,157,0.1)" stroke="#00ff9d" stroke-width="0.5"/>
+        <text x="24" y="204" text-anchor="middle" fill="#00ff9d" font-size="9" font-weight="700" class="mono">T+3s</text>
+        <!-- Arrow: Triage → HealthLake (query history) -->
+        <line x1="450" y1="200" x2="307" y2="200" stroke="#00ff9d" stroke-width="1.5" marker-end="url(#arrowGreen)"/>
+        <rect x="340" y="188" width="95" height="14" rx="3" fill="#0a1628"/>
+        <text x="387" y="198" text-anchor="middle" fill="#00ff9d" font-size="10" class="mono">Query 5yr history</text>
+
+        <!-- Return arrow -->
+        <line x1="325" y1="215" x2="430" y2="215" stroke="#ff6b35" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrowOrange)"/>
+        <text x="377" y="225" text-anchor="middle" fill="#5a7a99" font-size="9" class="mono">Patient records</text>
+
+        <!-- T+5 -->
+        <rect x="0" y="238" width="48" height="16" rx="3" fill="rgba(0,255,157,0.1)" stroke="#00ff9d" stroke-width="0.5"/>
+        <text x="24" y="250" text-anchor="middle" fill="#00ff9d" font-size="9" font-weight="700" class="mono">T+5s</text>
+        <!-- Arrow: Triage → SageMaker (risk score) -->
+        <line x1="450" y1="246" x2="557" y2="246" stroke="#00ff9d" stroke-width="1.5" marker-end="url(#arrowOrange)"/>
+        <rect x="455" y="234" width="95" height="14" rx="3" fill="#0a1628"/>
+        <text x="502" y="244" text-anchor="middle" fill="#ff9f1c" font-size="10" class="mono">Risk Stratification</text>
+
+        <!-- SageMaker activation -->
+        <rect x="555" y="238" width="20" height="60" rx="3" fill="rgba(255,159,28,0.2)" stroke="#ff9f1c" stroke-width="1"/>
+
+        <!-- Return risk score -->
+        <line x1="555" y1="275" x2="450" y2="275" stroke="#ff9f1c" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrowGreen)"/>
+        <text x="502" y="285" text-anchor="middle" fill="#5a7a99" font-size="9" class="mono">Risk: 0.87 HIGH ⚠</text>
+
+        <!-- T+8 -->
+        <rect x="0" y="300" width="48" height="16" rx="3" fill="rgba(0,255,157,0.1)" stroke="#00ff9d" stroke-width="0.5"/>
+        <text x="24" y="312" text-anchor="middle" fill="#00ff9d" font-size="9" font-weight="700" class="mono">T+8s</text>
+        <!-- Arrow: Triage → Diagnosis Agent -->
+        <line x1="450" y1="308" x2="682" y2="308" stroke="#00ff9d" stroke-width="1.5" marker-end="url(#arrowPurple)"/>
+        <rect x="510" y="296" width="100" height="14" rx="3" fill="#0a1628"/>
+        <text x="560" y="306" text-anchor="middle" fill="#7b4fff" font-size="10" class="mono">Handoff + context</text>
+
+        <!-- End triage active box -->
+        <!-- Diagnosis activation -->
+        <rect x="680" y="308" width="20" height="260" rx="3" fill="rgba(123,79,255,0.2)" stroke="#7b4fff" stroke-width="1"/>
+
+        <!-- T+10 -->
+        <rect x="0" y="328" width="48" height="16" rx="3" fill="rgba(123,79,255,0.1)" stroke="#7b4fff" stroke-width="0.5"/>
+        <text x="24" y="340" text-anchor="middle" fill="#7b4fff" font-size="9" font-weight="700" class="mono">T+10s</text>
+        <!-- Diag → SageMaker BioBERT -->
+        <line x1="700" y1="336" x2="557" y2="336" stroke="#7b4fff" stroke-width="1.5" marker-end="url(#arrowOrange)"/>
+        <rect x="585" y="324" width="105" height="14" rx="3" fill="#0a1628"/>
+        <text x="637" y="334" text-anchor="middle" fill="#ff9f1c" font-size="10" class="mono">BioBERT: Radiology</text>
+
+        <line x1="575" y1="352" x2="680" y2="352" stroke="#ff9f1c" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrowPurple)"/>
+        <text x="627" y="362" text-anchor="middle" fill="#5a7a99" font-size="9" class="mono">Cardiomegaly flagged</text>
+
+        <!-- T+15 -->
+        <rect x="0" y="374" width="48" height="16" rx="3" fill="rgba(123,79,255,0.1)" stroke="#7b4fff" stroke-width="0.5"/>
+        <text x="24" y="386" text-anchor="middle" fill="#7b4fff" font-size="9" font-weight="700" class="mono">T+15s</text>
+        <!-- Diag → NIM LLM -->
+        <line x1="700" y1="382" x2="807" y2="382" stroke="#7b4fff" stroke-width="1.5" marker-end="url(#arrowCyan)"/>
+        <rect x="710" y="370" width="85" height="14" rx="3" fill="#0a1628"/>
+        <text x="752" y="380" text-anchor="middle" fill="#76e5fc" font-size="10" class="mono">RAG + Differential</text>
+
+        <!-- NIM activation -->
+        <rect x="805" y="374" width="20" height="100" rx="3" fill="rgba(118,229,252,0.2)" stroke="#76e5fc" stroke-width="1"/>
+
+        <!-- NIM return -->
+        <line x1="805" y1="410" x2="700" y2="410" stroke="#76e5fc" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrowPurple)"/>
+        <text x="752" y="420" text-anchor="middle" fill="#5a7a99" font-size="9" class="mono">Dx: Unstable Angina</text>
+
+        <!-- T+20 -->
+        <rect x="0" y="430" width="48" height="16" rx="3" fill="rgba(123,79,255,0.1)" stroke="#7b4fff" stroke-width="0.5"/>
+        <text x="24" y="442" text-anchor="middle" fill="#7b4fff" font-size="9" font-weight="700" class="mono">T+20s</text>
+        <!-- Drug interaction check -->
+        <line x1="700" y1="438" x2="557" y2="438" stroke="#7b4fff" stroke-width="1.5" marker-end="url(#arrowOrange)"/>
+        <rect x="575" y="426" width="110" height="14" rx="3" fill="#0a1628"/>
+        <text x="630" y="436" text-anchor="middle" fill="#ff9f1c" font-size="10" class="mono">Drug Interactions</text>
+
+        <line x1="575" y1="455" x2="680" y2="455" stroke="#ff9f1c" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrowPurple)"/>
+        <text x="627" y="465" text-anchor="middle" fill="#5a7a99" font-size="9" class="mono">⚠ Metformin conflict</text>
+
+        <!-- T+25 -->
+        <rect x="0" y="475" width="48" height="16" rx="3" fill="rgba(123,79,255,0.1)" stroke="#7b4fff" stroke-width="0.5"/>
+        <text x="24" y="487" text-anchor="middle" fill="#7b4fff" font-size="9" font-weight="700" class="mono">T+25s</text>
+        <!-- Diag → CareCoord handoff -->
+        <line x1="700" y1="483" x2="932" y2="483" stroke="#7b4fff" stroke-width="1.5" marker-end="url(#arrowPink)"/>
+        <rect x="760" y="471" width="110" height="14" rx="3" fill="#0a1628"/>
+        <text x="815" y="481" text-anchor="middle" fill="#ffb6c1" font-size="10" class="mono">Handoff + findings</text>
+
+        <!-- CareCoord activation -->
+        <rect x="930" y="475" width="20" height="200" rx="3" fill="rgba(255,182,193,0.2)" stroke="#ffb6c1" stroke-width="1"/>
+
+        <!-- T+28 -->
+        <rect x="0" y="505" width="48" height="16" rx="3" fill="rgba(255,182,193,0.1)" stroke="#ffb6c1" stroke-width="0.5"/>
+        <text x="24" y="517" text-anchor="middle" fill="#ffb6c1" font-size="9" font-weight="700" class="mono">T+28s</text>
+        <!-- CareCoord → NIM for document drafting -->
+        <line x1="930" y1="513" x2="825" y2="513" stroke="#ffb6c1" stroke-width="1.5" marker-end="url(#arrowCyan)"/>
+        <rect x="830" y="501" width="90" height="14" rx="3" fill="#0a1628"/>
+        <text x="875" y="511" text-anchor="middle" fill="#76e5fc" font-size="10" class="mono">Draft care plan</text>
+
+        <line x1="825" y1="530" x2="930" y2="530" stroke="#76e5fc" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrowPink)"/>
+        <text x="877" y="540" text-anchor="middle" fill="#5a7a99" font-size="9" class="mono">SOAP + referral draft</text>
+
+        <!-- T+35 -->
+        <rect x="0" y="553" width="48" height="16" rx="3" fill="rgba(255,182,193,0.1)" stroke="#ffb6c1" stroke-width="0.5"/>
+        <text x="24" y="565" text-anchor="middle" fill="#ffb6c1" font-size="9" font-weight="700" class="mono">T+35s</text>
+        <!-- CareCoord → NIM for prior auth -->
+        <line x1="930" y1="561" x2="825" y2="561" stroke="#ffb6c1" stroke-width="1.5" marker-end="url(#arrowCyan)"/>
+        <rect x="830" y="549" width="90" height="14" rx="3" fill="#0a1628"/>
+        <text x="875" y="559" text-anchor="middle" fill="#76e5fc" font-size="10" class="mono">Draft prior auth</text>
+
+        <line x1="825" y1="578" x2="930" y2="578" stroke="#76e5fc" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrowPink)"/>
+        <text x="877" y="588" text-anchor="middle" fill="#5a7a99" font-size="9" class="mono">Auth letter</text>
+
+        <!-- T+43 -->
+        <rect x="0" y="605" width="48" height="16" rx="3" fill="rgba(255,182,193,0.1)" stroke="#ffb6c1" stroke-width="0.5"/>
+        <text x="24" y="617" text-anchor="middle" fill="#ffb6c1" font-size="9" font-weight="700" class="mono">T+43s</text>
+        <!-- CareCoord → Clinician (SNS notification) -->
+        <line x1="930" y1="613" x2="75" y2="613" stroke="#ffb6c1" stroke-width="2" marker-end="url(#arrowBlue)"/>
+        <rect x="400" y="601" width="150" height="14" rx="3" fill="#0a1628"/>
+        <text x="475" y="611" text-anchor="middle" fill="#00d4ff" font-size="10" class="mono">🔔 SNS → Dashboard Alert</text>
+
+        <!-- T+45 -->
+        <rect x="0" y="635" width="48" height="16" rx="3" fill="rgba(0,212,255,0.15)" stroke="#00d4ff" stroke-width="0.5"/>
+        <text x="24" y="647" text-anchor="middle" fill="#00d4ff" font-size="9" font-weight="700" class="mono">T+45s</text>
+        <!-- Clinician reviews and approves -->
+        <rect x="20" y="640" width="90" height="30" rx="6" fill="rgba(0,255,157,0.15)" stroke="#00ff9d" stroke-width="1.5"/>
+        <text x="65" y="653" text-anchor="middle" fill="#00ff9d" font-size="10" font-weight="700">✓ PHYSICIAN</text>
+        <text x="65" y="664" text-anchor="middle" fill="#00ff9d" font-size="9">APPROVAL</text>
+
+        <!-- Arrow clinician approves back to system -->
+        <line x1="110" y1="655" x2="930" y2="655" stroke="rgba(0,255,157,0.5)" stroke-width="1.5" stroke-dasharray="6,3" marker-end="url(#arrowGreen)"/>
+        <rect x="400" y="643" width="150" height="14" rx="3" fill="#0a1628"/>
+        <text x="475" y="653" text-anchor="middle" fill="#00ff9d" font-size="10" class="mono">Care Plan Confirmed ✓</text>
+
+        <!-- T+46 label -->
+        <rect x="0" y="680" width="48" height="16" rx="3" fill="rgba(0,212,255,0.08)" stroke="rgba(0,212,255,0.3)" stroke-width="0.5"/>
+        <text x="24" y="692" text-anchor="middle" fill="#5a7a99" font-size="9" font-weight="700" class="mono">T+46s</text>
+        <!-- Final completed note -->
+        <rect x="300" y="705" width="460" height="28" rx="8" fill="rgba(0,255,157,0.08)" stroke="#00ff9d" stroke-width="1"/>
+        <text x="530" y="715" text-anchor="middle" fill="#00ff9d" font-size="11" font-weight="600">🎯 Admission-to-ClinicalPlan: 46 seconds — Zero manual coordination</text>
+        <text x="530" y="727" text-anchor="middle" fill="#5a7a99" font-size="10">From raw FHIR event → AI agents → physician-approved care plan</text>
+
+      </svg>
+    </div>
+  </div>
+
+  <!-- ============ ACTIVITY FLOW ============ -->
+  <div id="tab-activity" class="diagram-container">
+    <div class="section-heading">Activity Flow Diagrams — Per Agent Role</div>
+    <div class="flow-grid">
+
+      <!-- Panel 1: Triage Agent -->
+      <div class="flow-panel cyan">
+        <div class="panel-title" style="color:#00d4ff"><span class="dot" style="background:#00d4ff"></span>🚨 Triage Agent Flow</div>
+        <div class="flow-nodes">
+          <div class="flow-node">
+            <div class="node-icon cyan">📥</div>
+            <div class="node-content">
+              <div class="node-label">Receive FHIR Admission Event</div>
+              <div class="node-desc">EventBridge triggers agent with patient_id and encounter metadata from HealthLake.</div>
+              <span class="node-tag tag-yellow">AWS EventBridge</span>
+            </div>
+          </div>
+          <div class="flow-node">
+            <div class="node-icon cyan">📂</div>
+            <div class="node-content">
+              <div class="node-label">Fetch Patient Context</div>
+              <div class="node-desc">Calls <code style="color:#00d4ff;font-size:11px">query_fhir_patient()</code> — pulls 5yr history, allergies, medications, vitals.</div>
+              <span class="node-tag tag-orange">AWS HealthLake</span>
+            </div>
+          </div>
+          <div class="flow-node">
+            <div class="node-icon cyan">📊</div>
+            <div class="node-content">
+              <div class="node-label">Run Risk Stratification Model</div>
+              <div class="node-desc">Invokes SageMaker XGBoost endpoint → returns 30-day readmission probability score.</div>
+              <span class="node-tag tag-orange">SageMaker XGBoost</span>
+            </div>
+          </div>
+          <div class="flow-node">
+            <div class="node-icon cyan">🔀</div>
+            <div class="node-content">
+              <div class="node-label">Route Decision (Decision Gate)</div>
+              <div class="node-desc">Risk &gt; 0.7 → escalate to Diagnosis Agent. Risk &lt; 0.7 → standard workflow. Risk &lt; 0.3 → routine care.</div>
+              <span class="node-tag tag-green">NVIDIA AgentIQ</span>
+            </div>
+          </div>
+          <div class="flow-node">
+            <div class="node-icon cyan">📤</div>
+            <div class="node-content">
+              <div class="node-label">Handoff to Diagnosis Agent</div>
+              <div class="node-desc">Passes structured context bundle: patient_id, risk_score, history_summary, urgency_level.</div>
+              <span class="node-tag tag-cyan">Agent-to-Agent</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 2: Diagnosis Agent -->
+      <div class="flow-panel purple">
+        <div class="panel-title" style="color:#7b4fff"><span class="dot" style="background:#7b4fff"></span>🔬 Diagnosis Agent Flow</div>
+        <div class="flow-nodes">
+          <div class="flow-node">
+            <div class="node-icon purple">📩</div>
+            <div class="node-content">
+              <div class="node-label">Receive Context Bundle</div>
+              <div class="node-desc">Accepts handoff from Triage Agent — unpacks patient context, risk score, and urgency classification.</div>
+              <span class="node-tag tag-purple">Agent Handoff</span>
+            </div>
+          </div>
+          <div class="flow-node">
+            <div class="node-icon purple">🩺</div>
+            <div class="node-content">
+              <div class="node-label">BioBERT Radiology NLP Scan</div>
+              <div class="node-desc">SageMaker BioBERT scans last 3 radiology reports for anomaly keywords and clinically significant phrases.</div>
+              <span class="node-tag tag-orange">BioBERT / SageMaker</span>
+            </div>
+          </div>
+          <div class="flow-node">
+            <div class="node-icon purple">🔍</div>
+            <div class="node-content">
+              <div class="node-label">RAG over Medical Literature</div>
+              <div class="node-desc">NVIDIA cuVS vector search over 500K PubMed abstracts + clinical guidelines to retrieve evidence for symptoms.</div>
+              <span class="node-tag tag-cyan">NVIDIA NIM + cuVS</span>
+            </div>
+          </div>
+          <div class="flow-node">
+            <div class="node-icon purple">💊</div>
+            <div class="node-content">
+              <div class="node-label">Drug Interaction Check</div>
+              <div class="node-desc">Invokes SageMaker multi-label classifier against patient's medication list. Flags severity-ranked conflicts.</div>
+              <span class="node-tag tag-orange">SageMaker PyTorch</span>
+            </div>
+          </div>
+          <div class="flow-node">
+            <div class="node-icon purple">🧠</div>
+            <div class="node-content">
+              <div class="node-label">Generate Differential Diagnosis</div>
+              <div class="node-desc">NVIDIA NIM (Meditron-70B) synthesizes all signals → ranked differential with confidence scores + citations.</div>
+              <span class="node-tag tag-purple">Meditron-70B NIM</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 3: Care Coord Agent -->
+      <div class="flow-panel green">
+        <div class="panel-title" style="color:#00ff9d"><span class="dot" style="background:#00ff9d"></span>📋 Care Coordination Agent Flow</div>
+        <div class="flow-nodes">
+          <div class="flow-node">
+            <div class="node-icon green">📩</div>
+            <div class="node-content">
+              <div class="node-label">Receive Diagnosis Package</div>
+              <div class="node-desc">Accepts findings: differential diagnosis, drug warnings, risk score, radiology flags from Diagnosis Agent.</div>
+              <span class="node-tag tag-purple">Agent Handoff</span>
+            </div>
+          </div>
+          <div class="flow-node">
+            <div class="node-icon green">📝</div>
+            <div class="node-content">
+              <div class="node-label">Draft Clinical Note (SOAP)</div>
+              <div class="node-desc">NVIDIA NIM (Llama 3.1) generates structured SOAP note: Subjective, Objective, Assessment, Plan.</div>
+              <span class="node-tag tag-cyan">Llama 3.1 70B NIM</span>
+            </div>
+          </div>
+          <div class="flow-node">
+            <div class="node-icon green">📄</div>
+            <div class="node-content">
+              <div class="node-label">Draft Prior Authorization Letter</div>
+              <div class="node-desc">RAG over insurance policy corpus (OpenSearch) → LLM drafts clinically justified prior auth document.</div>
+              <span class="node-tag tag-cyan">NIM + OpenSearch RAG</span>
+            </div>
+          </div>
+          <div class="flow-node">
+            <div class="node-icon green">📅</div>
+            <div class="node-content">
+              <div class="node-label">Schedule Follow-up (Conditional)</div>
+              <div class="node-desc">If specialist referral needed → calls scheduling API. Triggers cardiology consultation booking workflow.</div>
+              <span class="node-tag tag-green">Lambda + API</span>
+            </div>
+          </div>
+          <div class="flow-node">
+            <div class="node-icon green">🔔</div>
+            <div class="node-content">
+              <div class="node-label">Notify Physician via Dashboard</div>
+              <div class="node-desc">SNS → Clinician dashboard push notification. Full care package surfaced for 1-click physician approval.</div>
+              <span class="node-tag tag-yellow">AWS SNS + Amplify</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 4: Physician User Flow -->
+      <div class="flow-panel orange">
+        <div class="panel-title" style="color:#ff9f1c"><span class="dot" style="background:#ff9f1c"></span>👨‍⚕️ Physician User Flow</div>
+        <div class="flow-nodes">
+          <div class="flow-node">
+            <div class="node-icon orange">🔐</div>
+            <div class="node-content">
+              <div class="node-label">Login via SSO / Cognito</div>
+              <div class="node-desc">AWS Cognito handles RBAC — physician sees their patient queue, nurse sees assigned tasks only.</div>
+              <span class="node-tag tag-orange">AWS Cognito + IAM</span>
+            </div>
+          </div>
+          <div class="flow-node">
+            <div class="node-icon orange">🔔</div>
+            <div class="node-content">
+              <div class="node-label">Receive AI Alert Notification</div>
+              <div class="node-desc">Dashboard highlights high-urgency patients with AI-generated summaries and risk badges.</div>
+              <span class="node-tag tag-yellow">React + AWS Amplify</span>
+            </div>
+          </div>
+          <div class="flow-node">
+            <div class="node-icon orange">👁️</div>
+            <div class="node-content">
+              <div class="node-label">Review AI Care Package</div>
+              <div class="node-desc">View SOAP note, differential diagnosis (with citation links), drug warnings, and prior auth draft. All AI-generated, all editable.</div>
+              <span class="node-tag tag-cyan">MediMind Dashboard</span>
+            </div>
+          </div>
+          <div class="flow-node">
+            <div class="node-icon orange">✏️</div>
+            <div class="node-content">
+              <div class="node-label">Edit / Annotate (Optional)</div>
+              <div class="node-desc">Physician can modify any AI-drafted content. Edits are logged for model retraining feedback loop (RLHF).</div>
+              <span class="node-tag tag-purple">RLHF Loop</span>
+            </div>
+          </div>
+          <div class="flow-node">
+            <div class="node-icon orange">✅</div>
+            <div class="node-content">
+              <div class="node-label">Approve & Finalize</div>
+              <div class="node-desc">1-click approval. FHIR resources updated in HealthLake. Prior auth submitted. Audit trail written to CloudTrail.</div>
+              <span class="node-tag tag-orange">HealthLake + CloudTrail</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ USE CASE DIAGRAM ============ -->
+  <div id="tab-usecase" class="diagram-container">
+    <div class="section-heading">UML Use Case Diagram — System Actors & Capabilities</div>
+    <div class="uc-header">
+      <h2>MediMind — Actor Use Case Map</h2>
+      <p>All actors, their roles, and the platform capabilities they interact with</p>
+    </div>
+    <div class="uc-system">
+      <div class="uc-grid">
+
+        <!-- Left Actors -->
+        <div class="uc-actors-left">
+          <div class="uc-actor">
+            <div class="uc-actor-icon" style="border-color:#00d4ff; color:#00d4ff">👨‍⚕️</div>
+            <div class="uc-actor-name" style="color:#00d4ff">Physician</div>
+          </div>
+          <div class="uc-actor">
+            <div class="uc-actor-icon" style="border-color:#76e5fc; color:#76e5fc">👩‍⚕️</div>
+            <div class="uc-actor-name" style="color:#76e5fc">Nurse</div>
+          </div>
+          <div class="uc-actor">
+            <div class="uc-actor-icon" style="border-color:#ffc832; color:#ffc832">🏥</div>
+            <div class="uc-actor-name" style="color:#ffc832">EHR System</div>
+          </div>
+          <div class="uc-actor">
+            <div class="uc-actor-icon" style="border-color:#ff6b35; color:#ff6b35">💳</div>
+            <div class="uc-actor-name" style="color:#ff6b35">Insurance Payer</div>
+          </div>
+        </div>
+
+        <!-- Use Cases Center -->
+        <div class="uc-usecases">
+          <div class="uc-case hl-cyan">Admit Patient</div>
+          <div class="uc-case hl-cyan">View Patient Dashboard</div>
+          <div class="uc-case hl-cyan">Approve Care Plan</div>
+          <div class="uc-case hl-purple">Run Risk Stratification</div>
+          <div class="uc-case hl-purple">Generate Differential Dx</div>
+          <div class="uc-case hl-purple">Check Drug Interactions</div>
+          <div class="uc-case hl-green">Draft SOAP Note</div>
+          <div class="uc-case hl-green">Draft Prior Auth Letter</div>
+          <div class="uc-case hl-green">Schedule Referral</div>
+          <div class="uc-case hl-orange">Scan Radiology Reports</div>
+          <div class="uc-case hl-orange">Search PubMed RAG</div>
+          <div class="uc-case hl-orange">Send Alert Notification</div>
+          <div class="uc-case hl-yellow">Ingest FHIR Records</div>
+          <div class="uc-case hl-yellow">Audit & Compliance Log</div>
+          <div class="uc-case hl-yellow">Retrain ML Models (RLHF)</div>
+        </div>
+
+        <!-- Right Actors -->
+        <div class="uc-actors-right">
+          <div class="uc-actor">
+            <div class="uc-actor-icon" style="border-color:#00ff9d; color:#00ff9d">🚨</div>
+            <div class="uc-actor-name" style="color:#00ff9d">Triage Agent</div>
+          </div>
+          <div class="uc-actor">
+            <div class="uc-actor-icon" style="border-color:#7b4fff; color:#7b4fff">🔬</div>
+            <div class="uc-actor-name" style="color:#7b4fff">Diagnosis Agent</div>
+          </div>
+          <div class="uc-actor">
+            <div class="uc-actor-icon" style="border-color:#ffb6c1; color:#ffb6c1">📋</div>
+            <div class="uc-actor-name" style="color:#ffb6c1">Care Coord Agent</div>
+          </div>
+          <div class="uc-actor">
+            <div class="uc-actor-icon" style="border-color:#ff9f1c; color:#ff9f1c">📊</div>
+            <div class="uc-actor-name" style="color:#ff9f1c">SageMaker ML</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Legend -->
+    <div class="legend" style="margin-top: 24px;">
+      <div class="legend-item"><div class="legend-dot" style="background:#00d4ff"></div>Human Actors (Clinical)</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#00ff9d"></div>AI Agents (NVIDIA)</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#ff9f1c"></div>ML Services (AWS SageMaker)</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#7b4fff"></div>AI Reasoning (Diagnosis)</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#ffc832"></div>External Systems (EHR/Payer)</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#ff6b35"></div>Compliance & Audit</div>
+    </div>
+  </div>
+
+  <!-- ============ TIMELINE ============ -->
+  <div id="tab-timeline" class="diagram-container">
+    <div class="section-heading">Execution Timeline — 46-Second Agent Orchestration</div>
+    <div class="timeline-header">
+      <div class="timeline-title">Real-time Agent Pipeline — ER Admission to Care Plan</div>
+      <div class="timeline-sub">Parallel and sequential execution across all MediMind agents and services</div>
+    </div>
+
+    <div style="background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:28px;">
+      <!-- Time axis header -->
+      <div style="display:flex; padding-left:220px; margin-bottom:8px; gap:0; border-bottom:1px solid var(--border); padding-bottom:10px;">
+        <div style="flex:1; font-size:10px; font-family:'Space Mono'; color:var(--muted); text-align:center">0s</div>
+        <div style="flex:1; font-size:10px; font-family:'Space Mono'; color:var(--muted); text-align:center">5s</div>
+        <div style="flex:1; font-size:10px; font-family:'Space Mono'; color:var(--muted); text-align:center">10s</div>
+        <div style="flex:1; font-size:10px; font-family:'Space Mono'; color:var(--muted); text-align:center">15s</div>
+        <div style="flex:1; font-size:10px; font-family:'Space Mono'; color:var(--muted); text-align:center">20s</div>
+        <div style="flex:1; font-size:10px; font-family:'Space Mono'; color:var(--muted); text-align:center">25s</div>
+        <div style="flex:1; font-size:10px; font-family:'Space Mono'; color:var(--muted); text-align:center">30s</div>
+        <div style="flex:1; font-size:10px; font-family:'Space Mono'; color:var(--muted); text-align:center">35s</div>
+        <div style="flex:1; font-size:10px; font-family:'Space Mono'; color:var(--muted); text-align:center">40s</div>
+        <div style="flex:1; font-size:10px; font-family:'Space Mono'; color:var(--muted); text-align:center">46s</div>
+      </div>
+
+      <!-- Rows -->
+      <!-- Each bar: left = (start/46)*100%, width = (duration/46)*100% -->
+
+      <div class="timeline-row">
+        <div class="timeline-row-label">
+          <div class="tl-icon" style="background:rgba(255,200,50,0.1);border:1px solid rgba(255,200,50,0.4)">⚡</div>
+          <div class="tl-name" style="color:#ffc832">EventBridge</div>
+        </div>
+        <div class="tl-track">
+          <div class="tl-bar" style="left:0%;width:4%;background:#ffc832">FIRE</div>
+        </div>
+      </div>
+
+      <div class="timeline-row">
+        <div class="timeline-row-label">
+          <div class="tl-icon" style="background:rgba(255,107,53,0.1);border:1px solid rgba(255,107,53,0.4)">🏥</div>
+          <div class="tl-name" style="color:#ff6b35">HealthLake FHIR</div>
+        </div>
+        <div class="tl-track">
+          <div class="tl-bar" style="left:2%;width:8%;background:#ff6b35">FETCH</div>
+          <div class="tl-bar" style="left:90%;width:10%;background:rgba(255,107,53,0.5);color:#ff6b35;font-size:9px">WRITE</div>
+        </div>
+      </div>
+
+      <div class="timeline-row">
+        <div class="timeline-row-label">
+          <div class="tl-icon" style="background:rgba(0,255,157,0.1);border:1px solid rgba(0,255,157,0.4)">🚨</div>
+          <div class="tl-name" style="color:#00ff9d">Triage Agent</div>
+        </div>
+        <div class="tl-track">
+          <div class="tl-bar" style="left:4%;width:15%;background:#00ff9d">ACTIVE — Risk + Route</div>
+        </div>
+      </div>
+
+      <div class="timeline-row">
+        <div class="timeline-row-label">
+          <div class="tl-icon" style="background:rgba(255,159,28,0.1);border:1px solid rgba(255,159,28,0.4)">📊</div>
+          <div class="tl-name" style="color:#ff9f1c">SageMaker ML</div>
+        </div>
+        <div class="tl-track">
+          <div class="tl-bar" style="left:8%;width:6%;background:#ff9f1c">XGB</div>
+          <div class="tl-bar" style="left:18%;width:8%;background:#ff9f1c">BioBERT</div>
+          <div class="tl-bar" style="left:38%;width:6%;background:#ff9f1c">DrugRx</div>
+        </div>
+      </div>
+
+      <div class="timeline-row">
+        <div class="timeline-row-label">
+          <div class="tl-icon" style="background:rgba(123,79,255,0.1);border:1px solid rgba(123,79,255,0.4)">🔬</div>
+          <div class="tl-name" style="color:#7b4fff">Diagnosis Agent</div>
+        </div>
+        <div class="tl-track">
+          <div class="tl-bar" style="left:17%;width:38%;background:#7b4fff">ACTIVE — Scan + RAG + Differential</div>
+        </div>
+      </div>
+
+      <div class="timeline-row">
+        <div class="timeline-row-label">
+          <div class="tl-icon" style="background:rgba(118,229,252,0.1);border:1px solid rgba(118,229,252,0.4)">🤖</div>
+          <div class="tl-name" style="color:#76e5fc">NVIDIA NIM LLM</div>
+        </div>
+        <div class="tl-track">
+          <div class="tl-bar" style="left:28%;width:12%;background:#76e5fc">Differential Dx</div>
+          <div class="tl-bar" style="left:56%;width:10%;background:rgba(118,229,252,0.8)">SOAP Note</div>
+          <div class="tl-bar" style="left:70%;width:10%;background:rgba(118,229,252,0.6)">Prior Auth</div>
+        </div>
+      </div>
+
+      <div class="timeline-row">
+        <div class="timeline-row-label">
+          <div class="tl-icon" style="background:rgba(255,182,193,0.1);border:1px solid rgba(255,182,193,0.4)">📋</div>
+          <div class="tl-name" style="color:#ffb6c1">Care Coord Agent</div>
+        </div>
+        <div class="tl-track">
+          <div class="tl-bar" style="left:54%;width:37%;background:#ffb6c1">ACTIVE — Draft + Schedule + Notify</div>
+        </div>
+      </div>
+
+      <div class="timeline-row">
+        <div class="timeline-row-label">
+          <div class="tl-icon" style="background:rgba(0,212,255,0.1);border:1px solid rgba(0,212,255,0.4)">👨‍⚕️</div>
+          <div class="tl-name" style="color:#00d4ff">Physician</div>
+        </div>
+        <div class="tl-track">
+          <div class="tl-bar" style="left:91%;width:9%;background:#00d4ff">✓ APPROVE</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#ffc832"></div>AWS Event Infrastructure</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#00ff9d"></div>Triage Agent (NVIDIA)</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#ff9f1c"></div>SageMaker ML Inference</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#7b4fff"></div>Diagnosis Agent (NVIDIA)</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#76e5fc"></div>NIM LLM Generation</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#ffb6c1"></div>Care Coordination Agent</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#00d4ff"></div>Human-in-the-Loop</div>
+    </div>
+
+    <!-- Summary stats -->
+    <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:16px; margin-top:24px;">
+      <div style="background:var(--surface); border:1px solid rgba(0,212,255,0.2); border-radius:12px; padding:20px; text-align:center;">
+        <div style="font-size:28px; font-family:'Space Mono'; color:var(--accent); font-weight:700">46s</div>
+        <div style="font-size:12px; color:var(--muted); margin-top:4px">End-to-End Latency</div>
+      </div>
+      <div style="background:var(--surface); border:1px solid rgba(0,255,157,0.2); border-radius:12px; padding:20px; text-align:center;">
+        <div style="font-size:28px; font-family:'Space Mono'; color:var(--accent3); font-weight:700">3</div>
+        <div style="font-size:12px; color:var(--muted); margin-top:4px">AI Agents Orchestrated</div>
+      </div>
+      <div style="background:var(--surface); border:1px solid rgba(255,159,28,0.2); border-radius:12px; padding:20px; text-align:center;">
+        <div style="font-size:28px; font-family:'Space Mono'; color:#ff9f1c; font-weight:700">7</div>
+        <div style="font-size:12px; color:var(--muted); margin-top:4px">ML Model Invocations</div>
+      </div>
+      <div style="background:var(--surface); border:1px solid rgba(123,79,255,0.2); border-radius:12px; padding:20px; text-align:center;">
+        <div style="font-size:28px; font-family:'Space Mono'; color:var(--accent2); font-weight:700">0</div>
+        <div style="font-size:12px; color:var(--muted); margin-top:4px">Manual Steps (Pre-Approval)</div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  function showTab(name) {
+    document.querySelectorAll('.diagram-container').forEach(d => d.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    event.target.classList.add('active');
+  }
+</script>
+</body>
+</html>

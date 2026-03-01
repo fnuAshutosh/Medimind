@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MediMind Diagnosis Reasoning</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&amp;family=DM+Sans:ital,wght@0,300;0,400;0,600;0,700;1,300&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style type="text/tailwindcss">
+        :root {
+            --bg: #050c14;
+            --surface: #0a1628;
+            --surface-hover: #0f2040;
+            --border: #1a3a5c;
+            --accent: #00d4ff;
+            --accent-glow: rgba(0, 212, 255, 0.3);
+            --accent2: #7b4fff;
+            --accent3: #00ff9d;
+            --warn: #ff6b35;
+            --text: #e2eaf4;
+            --muted: #5a7a99;
+            --white: #ffffff;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+        }
+        .mono { font-family: 'Space Mono', monospace; }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: var(--bg); }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+        .glass-panel {
+            background: rgba(10, 22, 40, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+        }
+        .gradient-border {
+            position: relative;
+        }
+        .gradient-border::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 0.5;
+        }
+        .live-indicator {
+            width: 8px; height: 8px;
+            background: var(--accent3);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--accent3);
+        }
+        .agent-pill {
+            @apply px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider mono;
+        }
+        .confidence-ring {
+            position: relative;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body class="h-screen flex overflow-hidden">
+<aside class="w-72 flex flex-col border-r border-[var(--border)] glass-panel z-20 shrink-0">
+<div class="p-6 gradient-border">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 bg-gradient-to-br from-[var(--accent)] to-[var(--accent2)] rounded-lg flex items-center justify-center text-white font-bold text-xl">M</div>
+<div>
+<h1 class="text-white font-bold tracking-tight text-lg leading-tight">MediMind</h1>
+<p class="text-[var(--accent)] text-[10px] uppercase tracking-[0.2em] font-light">Agentic Intelligence</p>
+</div>
+</div>
+</div>
+<nav class="flex-1 px-4 py-6 space-y-2">
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-[var(--muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)] transition-all" href="#">
+<span class="material-symbols-outlined text-xl">clinical_notes</span>
+<span class="font-semibold text-sm">Patient Queue</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg bg-[var(--surface-hover)] text-[var(--accent)] border border-[var(--accent-glow)]" href="#">
+<span class="material-symbols-outlined text-xl">psychology</span>
+<span class="font-semibold text-sm">Diagnosis Viewer</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-[var(--muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)] transition-all" href="#">
+<span class="material-symbols-outlined text-xl">analytics</span>
+<span class="font-semibold text-sm">Analytics</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-[var(--muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)] transition-all" href="#">
+<span class="material-symbols-outlined text-xl">history</span>
+<span class="font-semibold text-sm">History</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-[var(--muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)] transition-all" href="#">
+<span class="material-symbols-outlined text-xl">settings</span>
+<span class="font-semibold text-sm">Settings</span>
+</a>
+</nav>
+<div class="p-4 border-t border-[var(--border)] bg-[var(--bg)] bg-opacity-50">
+<div class="flex items-center justify-between mb-4">
+<div class="flex items-center gap-2">
+<div class="live-indicator"></div>
+<span class="text-[11px] font-bold uppercase tracking-widest text-[var(--muted)]">Reasoning Engine</span>
+</div>
+<span class="text-[10px] mono text-[var(--accent)]">Running</span>
+</div>
+<div class="space-y-3 h-48 overflow-y-auto custom-scrollbar text-[11px] mono">
+<div class="text-[var(--accent3)] opacity-80">
+<span class="text-[var(--muted)]">[14:24:01]</span> PubMed Crawler: Retrieved 14 citations
+                </div>
+<div class="text-[var(--accent2)] opacity-80">
+<span class="text-[var(--muted)]">[14:24:02]</span> Inference: Cross-referencing biomarkers
+                </div>
+<div class="text-[var(--accent)] opacity-80">
+<span class="text-[var(--muted)]">[14:24:05]</span> RAG Engine: Updating confidence scores
+                </div>
+<div class="text-[var(--text)] opacity-60">
+<span class="text-[var(--muted)]">[14:24:08]</span> DiffDx: Re-ranking top 3 candidates
+                </div>
+</div>
+</div>
+</aside>
+<div class="flex-1 flex flex-col relative overflow-hidden">
+<header class="h-20 flex items-center justify-between px-8 border-b border-[var(--border)] glass-panel shrink-0 z-10">
+<div class="flex items-center gap-6 flex-1">
+<div class="relative w-[600px] group">
+<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+<span class="material-symbols-outlined text-[var(--accent2)]">saved_search</span>
+</div>
+<input class="w-full bg-[var(--surface)] border border-[var(--border)] rounded-lg py-2.5 pl-10 pr-12 text-sm focus:outline-none focus:border-[var(--accent2)] focus:ring-1 focus:ring-[var(--accent2)] transition-colors placeholder-[var(--muted)]" placeholder="Ask RAG Agent to search medical literature (e.g., 'Recent studies on D-dimer specificity in elderly')" type="text"/>
+<div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+<span class="text-[10px] mono text-[var(--muted)] border border-[var(--border)] px-1.5 rounded">CMD+K</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex flex-col items-end">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-[var(--warn)] animate-pulse"></span>
+<span class="text-xs font-bold text-white tracking-wide">JOHN DOE (58M)</span>
+</div>
+<span class="text-[10px] mono text-[var(--muted)]">RM 402B • ACUITY: HIGH</span>
+</div>
+<div class="h-8 w-px bg-[var(--border)]"></div>
+<div class="flex items-center gap-3">
+<div class="text-right">
+<div class="text-white font-bold text-sm">Dr. Sarah Jenkins</div>
+<div class="text-[var(--muted)] text-[10px] font-medium uppercase tracking-tighter">Attending • ER</div>
+</div>
+<div class="w-10 h-10 rounded-full border-2 border-[var(--accent)] p-0.5">
+<div class="w-full h-full rounded-full bg-[var(--surface-hover)] flex items-center justify-center text-[var(--accent)]">
+<span class="material-symbols-outlined">person</span>
+</div>
+</div>
+</div>
+</div>
+</header>
+<main class="flex-1 overflow-y-auto custom-scrollbar p-8">
+<div class="flex items-center justify-between mb-8">
+<div>
+<h2 class="text-2xl font-bold text-white tracking-tight mb-1">Differential Diagnosis</h2>
+<p class="text-[var(--muted)] text-sm font-light">AI-driven reasoning based on 42 clinical signals and 14 recent literature matches.</p>
+</div>
+<div class="flex gap-3">
+<button class="flex items-center gap-2 px-4 py-2 bg-[var(--surface)] border border-[var(--border)] rounded-lg text-xs font-bold uppercase tracking-wider hover:border-[var(--accent)] transition-all">
+<span class="material-symbols-outlined text-sm">tune</span> Adjust Weights
+                    </button>
+<button class="flex items-center gap-2 px-4 py-2 bg-[var(--surface)] border border-[var(--border)] rounded-lg text-xs font-bold uppercase tracking-wider hover:border-[var(--accent)] transition-all">
+<span class="material-symbols-outlined text-sm">download</span> Export Report
+                    </button>
+</div>
+</div>
+<div class="grid grid-cols-3 gap-6 h-[calc(100%-6rem)]">
+<div class="glass-panel rounded-2xl flex flex-col border-t-4 border-t-[var(--accent)] relative overflow-hidden group hover:border-[var(--accent)] hover:shadow-[0_0_30px_rgba(0,212,255,0.1)] transition-all">
+<div class="p-6 pb-4 border-b border-[var(--border)] bg-[var(--surface)]/50">
+<div class="flex justify-between items-start mb-4">
+<div>
+<div class="flex items-center gap-2 mb-1">
+<h3 class="text-xl font-bold text-white">Pulmonary Embolism</h3>
+<span class="material-symbols-outlined text-[var(--accent)]" title="AI Top Pick">verified</span>
+</div>
+<div class="inline-flex items-center gap-2 px-2 py-0.5 rounded bg-[var(--accent)]/10 border border-[var(--accent)]/30 text-[var(--accent)] text-[10px] mono font-bold">
+                                    ICD-10: I26.99
+                                </div>
+</div>
+<div class="relative w-14 h-14">
+<svg class="w-full h-full transform -rotate-90">
+<circle cx="28" cy="28" fill="transparent" r="24" stroke="var(--surface-hover)" stroke-width="4"></circle>
+<circle cx="28" cy="28" fill="transparent" r="24" stroke="var(--accent)" stroke-dasharray="150.7" stroke-dashoffset="12" stroke-linecap="round" stroke-width="4"></circle>
+</svg>
+<div class="absolute inset-0 flex items-center justify-center flex-col">
+<span class="text-sm font-bold text-white">92%</span>
+</div>
+</div>
+</div>
+<div class="flex gap-2">
+<button class="flex-1 py-1.5 rounded bg-[var(--surface-hover)] hover:bg-[var(--accent)]/20 border border-[var(--border)] hover:border-[var(--accent)] text-[var(--text)] text-xs font-medium transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-sm">compare_arrows</span> Compare
+                            </button>
+</div>
+</div>
+<div class="flex-1 overflow-y-auto custom-scrollbar p-6 space-y-6">
+<div>
+<h4 class="text-[var(--muted)] text-[10px] font-bold uppercase tracking-widest mb-3 mono flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">psychology</span> AI Reasoning
+                            </h4>
+<div class="bg-[var(--bg)]/50 p-3 rounded-lg border border-[var(--border)]">
+<p class="text-sm text-[var(--text)] leading-relaxed font-light">
+                                    Patient's <strong class="text-[var(--warn)]">D-dimer (750 ng/mL)</strong> and recent long-haul flight strongly correlate with PE. Tachycardia (105 bpm) supports this over angina. Wells Score calculated at 6.0 (High Risk).
+                                </p>
+</div>
+</div>
+<div>
+<h4 class="text-[var(--muted)] text-[10px] font-bold uppercase tracking-widest mb-3 mono flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">menu_book</span> Supporting Evidence
+                            </h4>
+<div class="space-y-2">
+<div class="p-3 bg-[var(--surface)] border border-[var(--border)] rounded hover:border-[var(--accent)] transition-colors cursor-pointer">
+<div class="flex justify-between items-start mb-1">
+<span class="text-[10px] text-[var(--accent)] font-bold mono">PMID: 3401294</span>
+<span class="text-[9px] px-1.5 py-0.5 rounded bg-green-900/30 text-green-400 border border-green-900/50 font-bold">High Relevance</span>
+</div>
+<p class="text-xs text-white line-clamp-2">"D-dimer specificity in elderly patients with suspected pulmonary embolism..."</p>
+<div class="mt-2 text-[10px] text-[var(--muted)]">Journal of Emergency Medicine, 2023</div>
+</div>
+<div class="p-3 bg-[var(--surface)] border border-[var(--border)] rounded hover:border-[var(--accent)] transition-colors cursor-pointer">
+<div class="flex justify-between items-start mb-1">
+<span class="text-[10px] text-[var(--accent)] font-bold mono">PMID: 8829102</span>
+<span class="text-[9px] px-1.5 py-0.5 rounded bg-blue-900/30 text-blue-400 border border-blue-900/50 font-bold">Med Relevance</span>
+</div>
+<p class="text-xs text-white line-clamp-2">"Wells Score validation in emergency settings for acute chest pain."</p>
+</div>
+</div>
+</div>
+</div>
+<div class="p-4 border-t border-[var(--border)] bg-[var(--bg)]/80 backdrop-blur-sm">
+<button class="w-full py-2 bg-[var(--accent)]/10 border border-[var(--accent)]/50 text-[var(--accent)] rounded font-bold text-xs uppercase tracking-wide hover:bg-[var(--accent)] hover:text-[#050c14] transition-all">
+                            Select as Primary
+                        </button>
+</div>
+</div>
+<div class="glass-panel rounded-2xl flex flex-col border-t-4 border-t-[var(--accent2)] relative overflow-hidden group hover:border-[var(--accent2)] hover:shadow-[0_0_30px_rgba(123,79,255,0.1)] transition-all">
+<div class="p-6 pb-4 border-b border-[var(--border)] bg-[var(--surface)]/50">
+<div class="flex justify-between items-start mb-4">
+<div>
+<h3 class="text-xl font-bold text-white mb-1">Unstable Angina</h3>
+<div class="inline-flex items-center gap-2 px-2 py-0.5 rounded bg-[var(--accent2)]/10 border border-[var(--accent2)]/30 text-[var(--accent2)] text-[10px] mono font-bold">
+                                    ICD-10: I20.0
+                                </div>
+</div>
+<div class="relative w-14 h-14">
+<svg class="w-full h-full transform -rotate-90">
+<circle cx="28" cy="28" fill="transparent" r="24" stroke="var(--surface-hover)" stroke-width="4"></circle>
+<circle cx="28" cy="28" fill="transparent" r="24" stroke="var(--accent2)" stroke-dasharray="150.7" stroke-dashoffset="85" stroke-linecap="round" stroke-width="4"></circle>
+</svg>
+<div class="absolute inset-0 flex items-center justify-center flex-col">
+<span class="text-sm font-bold text-white">44%</span>
+</div>
+</div>
+</div>
+<div class="flex gap-2">
+<button class="flex-1 py-1.5 rounded bg-[var(--surface-hover)] hover:bg-[var(--accent2)]/20 border border-[var(--border)] hover:border-[var(--accent2)] text-[var(--text)] text-xs font-medium transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-sm">compare_arrows</span> Compare
+                            </button>
+</div>
+</div>
+<div class="flex-1 overflow-y-auto custom-scrollbar p-6 space-y-6">
+<div>
+<h4 class="text-[var(--muted)] text-[10px] font-bold uppercase tracking-widest mb-3 mono flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">psychology</span> AI Reasoning
+                            </h4>
+<div class="bg-[var(--bg)]/50 p-3 rounded-lg border border-[var(--border)]">
+<p class="text-sm text-[var(--text)] leading-relaxed font-light">
+                                    Substernal pain and history of hypertension align with angina. However, lack of radiation to jaw and pending Troponin levels lower confidence.
+                                </p>
+</div>
+</div>
+<div>
+<h4 class="text-[var(--muted)] text-[10px] font-bold uppercase tracking-widest mb-3 mono flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">menu_book</span> Supporting Evidence
+                            </h4>
+<div class="space-y-2">
+<div class="p-3 bg-[var(--surface)] border border-[var(--border)] rounded hover:border-[var(--accent2)] transition-colors cursor-pointer">
+<div class="flex justify-between items-start mb-1">
+<span class="text-[10px] text-[var(--accent2)] font-bold mono">PMID: 4491022</span>
+<span class="text-[9px] px-1.5 py-0.5 rounded bg-blue-900/30 text-blue-400 border border-blue-900/50 font-bold">Med Relevance</span>
+</div>
+<p class="text-xs text-white line-clamp-2">"Differentiating angina from PE: A retrospective analysis of 500 ER admissions."</p>
+</div>
+</div>
+</div>
+</div>
+<div class="p-4 border-t border-[var(--border)] bg-[var(--bg)]/80 backdrop-blur-sm">
+<button class="w-full py-2 bg-[var(--surface)] border border-[var(--border)] text-[var(--muted)] hover:text-white rounded font-bold text-xs uppercase tracking-wide hover:bg-[var(--surface-hover)] transition-all">
+                            Select as Primary
+                        </button>
+</div>
+</div>
+<div class="glass-panel rounded-2xl flex flex-col border-t-4 border-t-[var(--muted)] relative overflow-hidden group hover:border-[var(--muted)] transition-all opacity-80 hover:opacity-100">
+<div class="p-6 pb-4 border-b border-[var(--border)] bg-[var(--surface)]/50">
+<div class="flex justify-between items-start mb-4">
+<div>
+<h3 class="text-xl font-bold text-[var(--text)] mb-1">Costochondritis</h3>
+<div class="inline-flex items-center gap-2 px-2 py-0.5 rounded bg-[var(--muted)]/10 border border-[var(--muted)]/30 text-[var(--muted)] text-[10px] mono font-bold">
+                                    ICD-10: M94.0
+                                </div>
+</div>
+<div class="relative w-14 h-14">
+<svg class="w-full h-full transform -rotate-90">
+<circle cx="28" cy="28" fill="transparent" r="24" stroke="var(--surface-hover)" stroke-width="4"></circle>
+<circle cx="28" cy="28" fill="transparent" r="24" stroke="var(--muted)" stroke-dasharray="150.7" stroke-dashoffset="130" stroke-linecap="round" stroke-width="4"></circle>
+</svg>
+<div class="absolute inset-0 flex items-center justify-center flex-col">
+<span class="text-sm font-bold text-[var(--muted)]">14%</span>
+</div>
+</div>
+</div>
+<div class="flex gap-2">
+<button class="flex-1 py-1.5 rounded bg-[var(--surface-hover)] hover:bg-[var(--muted)]/20 border border-[var(--border)] hover:border-[var(--muted)] text-[var(--text)] text-xs font-medium transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-sm">compare_arrows</span> Compare
+                            </button>
+</div>
+</div>
+<div class="flex-1 overflow-y-auto custom-scrollbar p-6 space-y-6">
+<div>
+<h4 class="text-[var(--muted)] text-[10px] font-bold uppercase tracking-widest mb-3 mono flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">psychology</span> AI Reasoning
+                            </h4>
+<div class="bg-[var(--bg)]/50 p-3 rounded-lg border border-[var(--border)]">
+<p class="text-sm text-[var(--text)] leading-relaxed font-light">
+                                    Considered due to localized chest pain description, but patient exhibits systemic signs (tachycardia) and elevated markers inconsistent with musculoskeletal origin.
+                                </p>
+</div>
+</div>
+<div>
+<h4 class="text-[var(--muted)] text-[10px] font-bold uppercase tracking-widest mb-3 mono flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">menu_book</span> Supporting Evidence
+                            </h4>
+<div class="space-y-2">
+<div class="p-3 bg-[var(--surface)] border border-[var(--border)] rounded hover:border-[var(--muted)] transition-colors cursor-pointer opacity-60">
+<div class="flex justify-between items-start mb-1">
+<span class="text-[10px] text-[var(--muted)] font-bold mono">PMID: 112049</span>
+<span class="text-[9px] px-1.5 py-0.5 rounded bg-[var(--surface-hover)] text-[var(--muted)] border border-[var(--border)] font-bold">Low Relevance</span>
+</div>
+<p class="text-xs text-[var(--muted)] line-clamp-2">"Clinical characteristics of chest wall pain in primary care."</p>
+</div>
+</div>
+</div>
+</div>
+<div class="p-4 border-t border-[var(--border)] bg-[var(--bg)]/80 backdrop-blur-sm">
+<button class="w-full py-2 bg-[var(--surface)] border border-[var(--border)] text-[var(--muted)] hover:text-white rounded font-bold text-xs uppercase tracking-wide hover:bg-[var(--surface-hover)] transition-all">
+                            Select as Primary
+                        </button>
+</div>
+</div>
+</div>
+</main>
+</div>
+<div class="fixed inset-0 pointer-events-none z-0">
+<div class="absolute top-0 left-0 w-full h-full opacity-[0.03]" style="background-image: linear-gradient(var(--accent) 1px, transparent 1px), linear-gradient(90deg, var(--accent) 1px, transparent 1px); background-size: 50px 50px;"></div>
+<div class="absolute -top-1/4 -right-1/4 w-[600px] h-[600px] bg-[var(--accent)] opacity-10 blur-[120px] rounded-full"></div>
+<div class="absolute -bottom-1/4 -left-1/4 w-[600px] h-[600px] bg-[var(--accent2)] opacity-10 blur-[120px] rounded-full"></div>
+</div>
+
+</body></html>

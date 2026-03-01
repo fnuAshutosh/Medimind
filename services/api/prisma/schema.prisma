@@ -1,0 +1,24 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Encounter {
+  encounter_id     String   @id @default(uuid())
+  patient_id       String
+  department       String
+  encounter_type   String
+  priority_level   String?
+  admitted_at      DateTime?
+  bed_number       String?
+  chief_complaint_text String?
+  status           String   @default("arrived")
+  risk_score       Float?
+  risk_level       String?
+  created_at       DateTime @default(now())
+  updated_at       DateTime @updatedAt
+}

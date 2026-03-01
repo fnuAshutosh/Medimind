@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MediMind Approval &amp; Finalization</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&amp;family=DM+Sans:ital,wght@0,300;0,400;0,600;0,700;1,300&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style type="text/tailwindcss">
+        :root {
+            --bg: #050c14;
+            --surface: #0a1628;
+            --surface-hover: #0f2040;
+            --border: #1a3a5c;
+            --accent: #00d4ff;
+            --accent-glow: rgba(0, 212, 255, 0.3);
+            --accent2: #7b4fff;
+            --accent3: #00ff9d;
+            --warn: #ff6b35;
+            --text: #e2eaf4;
+            --muted: #5a7a99;
+            --white: #ffffff;
+            --success: #10b981;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+        }
+        .mono { font-family: 'Space Mono', monospace; }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: var(--bg); }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+        .glass-panel {
+            background: rgba(10, 22, 40, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+        }
+        .gradient-border {
+            position: relative;
+        }
+        .gradient-border::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 0.5;
+        }
+        .live-indicator {
+            width: 8px; height: 8px;
+            background: var(--accent3);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--accent3);
+        }
+        .agent-pill {
+            @apply px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider mono;
+        }.custom-checkbox:checked {
+            background-color: var(--accent3);
+            border-color: var(--accent3);
+        }
+        .custom-checkbox:focus {
+            ring-color: var(--accent3);
+        }@keyframes scaleUp {
+            0% { transform: scale(0); opacity: 0; }
+            60% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-scale-up {
+            animation: scaleUp 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }#confirmation-modal {
+            display: none;
+        }
+        #confirmation-modal:target {
+            display: flex;
+        }
+        #success-state {
+            display: none;
+        }
+        #success-state:target {
+            display: flex;
+        }
+    </style>
+</head>
+<body class="h-screen flex overflow-hidden">
+<aside class="w-72 flex flex-col border-r border-[var(--border)] glass-panel z-20">
+<div class="p-6 gradient-border">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 bg-gradient-to-br from-[var(--accent)] to-[var(--accent2)] rounded-lg flex items-center justify-center text-white font-bold text-xl">M</div>
+<div>
+<h1 class="text-white font-bold tracking-tight text-lg leading-tight">MediMind</h1>
+<p class="text-[var(--accent)] text-[10px] uppercase tracking-[0.2em] font-light">Agentic Intelligence</p>
+</div>
+</div>
+</div>
+<nav class="flex-1 px-4 py-6 space-y-2">
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-[var(--muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)] transition-all" href="#">
+<span class="material-symbols-outlined text-xl">clinical_notes</span>
+<span class="font-semibold text-sm">Patient Queue</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg bg-[var(--surface-hover)] text-[var(--accent)] border border-[var(--accent-glow)]" href="#">
+<span class="material-symbols-outlined text-xl">fact_check</span>
+<span class="font-semibold text-sm">Approval</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-[var(--muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)] transition-all" href="#">
+<span class="material-symbols-outlined text-xl">analytics</span>
+<span class="font-semibold text-sm">Analytics</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-[var(--muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)] transition-all" href="#">
+<span class="material-symbols-outlined text-xl">history</span>
+<span class="font-semibold text-sm">History</span>
+</a>
+</nav>
+<div class="p-4 border-t border-[var(--border)] bg-[var(--bg)] bg-opacity-50">
+<div class="flex items-center justify-between mb-4">
+<div class="flex items-center gap-2">
+<div class="live-indicator"></div>
+<span class="text-[11px] font-bold uppercase tracking-widest text-[var(--muted)]">System Status</span>
+</div>
+<span class="text-[10px] mono text-[var(--accent)]">Secure Connection</span>
+</div>
+<div class="space-y-3 h-48 overflow-y-auto custom-scrollbar text-[11px] mono">
+<div class="text-[var(--accent3)] opacity-80">
+<span class="text-[var(--muted)]">[14:35:01]</span> FHIR Gateway: Active
+                </div>
+<div class="text-[var(--text)] opacity-60">
+<span class="text-[var(--muted)]">[14:35:05]</span> Signature Pad: Ready
+                </div>
+<div class="text-[var(--warn)] opacity-80">
+<span class="text-[var(--muted)]">[14:35:10]</span> Pending Approval: 1 Record
+                </div>
+</div>
+</div>
+</aside>
+<div class="flex-1 flex flex-col relative overflow-hidden">
+<header class="h-20 flex items-center justify-between px-8 border-b border-[var(--border)] glass-panel shrink-0 z-10">
+<div class="flex items-center gap-6 flex-1">
+<h2 class="text-xl font-bold text-white tracking-tight">Review &amp; Finalize Care Plan</h2>
+<div class="h-6 w-px bg-[var(--border)]"></div>
+<div class="flex items-center gap-3">
+<span class="px-2 py-0.5 rounded bg-[var(--surface)] border border-[var(--border)] text-[var(--muted)] mono text-xs">ID: 442991</span>
+<span class="text-[var(--accent)] font-semibold text-sm">John Doe (58M)</span>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="text-right">
+<div class="text-white font-bold text-sm">Dr. Sarah Jenkins</div>
+<div class="text-[var(--muted)] text-[10px] font-medium uppercase tracking-tighter">Attending Physician • NPI: 1942005831</div>
+</div>
+<div class="w-10 h-10 rounded-full border-2 border-[var(--accent)] p-0.5">
+<div class="w-full h-full rounded-full bg-[var(--surface-hover)] flex items-center justify-center text-[var(--accent)]">
+<span class="material-symbols-outlined">person</span>
+</div>
+</div>
+</div>
+</header>
+<main class="flex-1 flex flex-col overflow-y-auto custom-scrollbar p-8 items-center">
+<div class="w-full max-w-5xl space-y-8">
+<div class="flex items-center justify-between p-4 rounded-xl bg-[var(--surface)] border border-[var(--border)] shadow-lg">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-full bg-[var(--accent3)]/10 flex items-center justify-center text-[var(--accent3)] border border-[var(--accent3)]/20">
+<span class="material-symbols-outlined">auto_awesome</span>
+</div>
+<div>
+<h3 class="text-white text-sm font-bold">AI Outputs Ready for Signature</h3>
+<p class="text-[var(--muted)] text-xs">Review the agents' generated artifacts below before finalizing.</p>
+</div>
+</div>
+<div class="flex gap-2">
+<span class="px-3 py-1 bg-[var(--accent2)]/10 text-[var(--accent2)] border border-[var(--accent2)]/20 rounded-lg text-xs font-bold mono">CONFIDENCE: HIGH</span>
+<span class="px-3 py-1 bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/20 rounded-lg text-xs font-bold mono">3 ITEMS</span>
+</div>
+</div>
+<div class="grid grid-cols-1 gap-4">
+<div class="glass-panel p-6 rounded-xl border-l-4 border-l-[var(--accent2)] transition-all hover:bg-[var(--surface-hover)]">
+<div class="flex items-start gap-4">
+<div class="pt-1">
+<input checked="" class="custom-checkbox w-5 h-5 rounded border-[var(--border)] bg-[var(--surface)] text-[var(--accent3)] focus:ring-0 focus:ring-offset-0 cursor-pointer" type="checkbox"/>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-center mb-2">
+<h4 class="text-white font-bold text-sm">Primary Diagnosis: Pulmonary Embolism</h4>
+<span class="text-[10px] mono text-[var(--accent2)] bg-[var(--accent2)]/10 px-2 py-0.5 rounded border border-[var(--accent2)]/20">DIAGNOSIS AGENT</span>
+</div>
+<p class="text-[var(--muted)] text-xs mb-3">Based on D-dimer elevation (750 ng/mL), tachycardia, and Wells Score. Differential includes unstable angina (ruled out pending troponin).</p>
+<div class="p-3 bg-[var(--bg)] rounded border border-[var(--border)] text-xs font-mono text-[var(--text)] opacity-80">
+                                    ICD-10: I26.99 (Pulmonary embolism without acute cor pulmonale)
+                                </div>
+</div>
+<div class="flex flex-col gap-2">
+<button class="text-[var(--muted)] hover:text-white p-2 rounded hover:bg-[var(--surface)] transition-colors">
+<span class="material-symbols-outlined text-lg">edit</span>
+</button>
+</div>
+</div>
+</div>
+<div class="glass-panel p-6 rounded-xl border-l-4 border-l-[var(--accent)] transition-all hover:bg-[var(--surface-hover)]">
+<div class="flex items-start gap-4">
+<div class="pt-1">
+<input checked="" class="custom-checkbox w-5 h-5 rounded border-[var(--border)] bg-[var(--surface)] text-[var(--accent3)] focus:ring-0 focus:ring-offset-0 cursor-pointer" type="checkbox"/>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-center mb-2">
+<h4 class="text-white font-bold text-sm">Orders &amp; Care Plan</h4>
+<span class="text-[10px] mono text-[var(--accent)] bg-[var(--accent)]/10 px-2 py-0.5 rounded border border-[var(--accent)]/20">CARE COORD AGENT</span>
+</div>
+<div class="space-y-2">
+<div class="flex items-center gap-3 text-xs text-[var(--text)]">
+<span class="material-symbols-outlined text-[var(--accent)] text-sm">check_circle</span>
+<span>Stat CT Pulmonary Angiography</span>
+</div>
+<div class="flex items-center gap-3 text-xs text-[var(--text)]">
+<span class="material-symbols-outlined text-[var(--warn)] text-sm">warning</span>
+<span>Medication: Enoxaparin 1mg/kg (Note: Hold Metformin 48hrs post-contrast)</span>
+</div>
+<div class="flex items-center gap-3 text-xs text-[var(--text)]">
+<span class="material-symbols-outlined text-[var(--accent)] text-sm">check_circle</span>
+<span>Cardiology Consult Request</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-2">
+<button class="text-[var(--muted)] hover:text-white p-2 rounded hover:bg-[var(--surface)] transition-colors">
+<span class="material-symbols-outlined text-lg">edit</span>
+</button>
+</div>
+</div>
+</div>
+<div class="glass-panel p-6 rounded-xl border-l-4 border-l-[var(--accent3)] transition-all hover:bg-[var(--surface-hover)]">
+<div class="flex items-start gap-4">
+<div class="pt-1">
+<input checked="" class="custom-checkbox w-5 h-5 rounded border-[var(--border)] bg-[var(--surface)] text-[var(--accent3)] focus:ring-0 focus:ring-offset-0 cursor-pointer" type="checkbox"/>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-center mb-2">
+<h4 class="text-white font-bold text-sm">Clinical Documentation (SOAP)</h4>
+<span class="text-[10px] mono text-[var(--accent3)] bg-[var(--accent3)]/10 px-2 py-0.5 rounded border border-[var(--accent3)]/20">SCRIBE AGENT</span>
+</div>
+<p class="text-[var(--muted)] text-xs mb-2">Automated note generated from triage data and initial assessment.</p>
+<div class="h-20 overflow-hidden relative">
+<p class="text-[11px] text-[var(--text)] font-light leading-relaxed opacity-70">
+                                        S: Pt reports acute substernal chest pain... O: BP 142/90... A: High suspicion for PE... P: CT Angio...
+                                    </p>
+<div class="absolute bottom-0 left-0 w-full h-8 bg-gradient-to-t from-[rgba(10,22,40,0.9)] to-transparent"></div>
+</div>
+</div>
+<div class="flex flex-col gap-2">
+<button class="text-[var(--muted)] hover:text-white p-2 rounded hover:bg-[var(--surface)] transition-colors">
+<span class="material-symbols-outlined text-lg">visibility</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-8 pt-8 border-t border-[var(--border)]">
+<h3 class="text-[var(--text)] text-sm font-bold uppercase tracking-widest mb-6 mono">Physician Attestation</h3>
+<div class="grid grid-cols-2 gap-8">
+<div>
+<label class="block text-[var(--muted)] text-xs font-bold mb-2 uppercase">Attesting Physician</label>
+<div class="relative">
+<input class="w-full bg-[var(--surface)] border border-[var(--border)] rounded-lg py-3 px-4 text-sm text-[var(--text)] opacity-70" disabled="" type="text" value="Dr. Sarah Jenkins"/>
+<span class="material-symbols-outlined absolute right-3 top-3 text-[var(--success)] text-lg">verified</span>
+</div>
+</div>
+<div>
+<label class="block text-[var(--muted)] text-xs font-bold mb-2 uppercase">National Provider Identifier (NPI)</label>
+<div class="relative">
+<input class="w-full bg-[var(--bg)] border border-[var(--border)] focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] rounded-lg py-3 px-4 text-sm text-white placeholder-[var(--muted)] font-mono tracking-widest transition-all" placeholder="Enter NPI to sign" type="text"/>
+</div>
+</div>
+</div>
+<div class="mt-8 p-4 bg-[var(--surface)] rounded-xl border border-[var(--border)] flex items-start gap-3">
+<input class="mt-1 custom-checkbox rounded border-[var(--border)] bg-[var(--bg)] text-[var(--accent)] focus:ring-0 focus:ring-offset-0 cursor-pointer" id="attest-check" type="checkbox"/>
+<label class="text-xs text-[var(--muted)] leading-relaxed cursor-pointer select-none" for="attest-check">
+                            I certify that I have reviewed the AI-generated clinical suggestions and modified them as necessary based on my professional judgment. I accept full responsibility for the care plan and orders authorized by this electronic signature.
+                        </label>
+</div>
+<div class="mt-8 flex justify-end gap-4">
+<button class="px-6 py-3 border border-[var(--border)] rounded-xl text-sm font-bold text-[var(--muted)] hover:text-white hover:bg-[var(--surface)] transition-all">
+                            Cancel
+                        </button>
+<a class="flex items-center gap-3 px-10 py-3 bg-gradient-to-r from-[var(--accent)] to-[var(--accent2)] rounded-xl text-sm font-bold text-white shadow-[0_0_20px_rgba(0,212,255,0.3)] hover:scale-[1.02] active:scale-95 transition-all" href="#confirmation-modal">
+<span class="material-symbols-outlined">draw</span> Sign &amp; Submit
+                        </a>
+</div>
+</div>
+</div>
+</main>
+</div>
+<div class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center opacity-0 pointer-events-none target:opacity-100 target:pointer-events-auto transition-opacity duration-300" id="confirmation-modal">
+<div class="bg-[var(--surface)] border border-[var(--border)] rounded-2xl w-[500px] shadow-2xl transform scale-95 target:scale-100 transition-transform duration-300 relative overflow-hidden">
+<div class="p-8 text-center">
+<div class="w-16 h-16 rounded-full bg-[var(--accent)]/20 mx-auto flex items-center justify-center mb-6 animate-pulse">
+<span class="material-symbols-outlined text-[var(--accent)] text-3xl">sync</span>
+</div>
+<h2 class="text-white text-xl font-bold mb-2">Confirm Submission?</h2>
+<p class="text-[var(--muted)] text-sm mb-6">This will update FHIR records, trigger the pharmacy order, and submit the prior authorization request to Payer ID #8842.</p>
+<div class="flex gap-3 justify-center">
+<a class="px-6 py-3 border border-[var(--border)] rounded-lg text-sm font-bold text-[var(--muted)] hover:text-white hover:bg-[var(--bg)] transition-all" href="#">
+                         Go Back
+                     </a>
+<a class="px-8 py-3 bg-[var(--accent)] rounded-lg text-sm font-bold text-[var(--surface)] hover:bg-white transition-all shadow-[0_0_15px_rgba(0,212,255,0.4)]" href="#success-state">
+                         Confirm &amp; Update Records
+                     </a>
+</div>
+</div>
+<div class="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-[var(--accent)] to-[var(--accent2)]"></div>
+</div>
+</div>
+<div class="fixed inset-0 z-50 bg-[var(--bg)] flex flex-col items-center justify-center opacity-0 pointer-events-none target:opacity-100 target:pointer-events-auto transition-opacity duration-500" id="success-state">
+<div class="text-center animate-scale-up">
+<div class="w-32 h-32 rounded-full bg-[var(--success)]/10 border-2 border-[var(--success)] flex items-center justify-center mx-auto mb-8 shadow-[0_0_50px_rgba(16,185,129,0.2)]">
+<span class="material-symbols-outlined text-[var(--success)] text-6xl">check</span>
+</div>
+<h1 class="text-4xl font-bold text-white mb-2 tracking-tight">Care Plan Finalized</h1>
+<p class="text-[var(--muted)] text-lg mb-8">All orders have been successfully transmitted.</p>
+<div class="inline-flex flex-col items-center p-6 bg-[var(--surface)] border border-[var(--border)] rounded-xl">
+<span class="text-[10px] font-bold text-[var(--muted)] uppercase tracking-widest mb-1">FHIR Transaction ID</span>
+<span class="font-mono text-[var(--accent3)] text-lg tracking-widest">8829-AFX-2291-B</span>
+<div class="mt-4 pt-4 border-t border-[var(--border)] w-full flex justify-between gap-8">
+<div class="text-left">
+<div class="text-[10px] text-[var(--muted)]">Pharm Order</div>
+<div class="text-xs text-white">Sent</div>
+</div>
+<div class="text-right">
+<div class="text-[10px] text-[var(--muted)]">Prior Auth</div>
+<div class="text-xs text-[var(--success)]">Approved</div>
+</div>
+</div>
+</div>
+<div class="mt-12">
+<a class="text-[var(--accent)] hover:text-white text-sm font-semibold flex items-center gap-2 justify-center transition-colors" href="#">
+<span class="material-symbols-outlined">arrow_back</span> Return to Dashboard
+                </a>
+</div>
+</div>
+<div class="absolute top-0 left-0 w-full h-full pointer-events-none z-[-1] overflow-hidden">
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-[var(--success)] opacity-[0.05] blur-[150px] rounded-full"></div>
+</div>
+</div>
+<div class="fixed inset-0 pointer-events-none z-0">
+<div class="absolute top-0 left-0 w-full h-full opacity-[0.03]" style="background-image: linear-gradient(var(--accent) 1px, transparent 1px), linear-gradient(90deg, var(--accent) 1px, transparent 1px); background-size: 50px 50px;"></div>
+<div class="absolute -top-1/4 -right-1/4 w-[600px] h-[600px] bg-[var(--accent)] opacity-10 blur-[120px] rounded-full"></div>
+<div class="absolute -bottom-1/4 -left-1/4 w-[600px] h-[600px] bg-[var(--accent2)] opacity-10 blur-[120px] rounded-full"></div>
+</div>
+
+</body></html>

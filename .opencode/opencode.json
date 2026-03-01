@@ -1,0 +1,10 @@
+{
+  "permission": {
+    "read": {
+      "C:/Users/Fnuas/Desktop/SPRING_2026/interview prep/Medimind/.opencode/get-shit-done/*": "allow"
+    },
+    "external_directory": {
+      "C:/Users/Fnuas/Desktop/SPRING_2026/interview prep/Medimind/.opencode/get-shit-done/*": "allow"
+    }
+  }
+}

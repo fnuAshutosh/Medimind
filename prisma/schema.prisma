@@ -1,0 +1,250 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["multiSchema"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  schemas  = ["clinical", "users", "ai", "audit"]
+}
+
+// --- USERS SCHEMA ---
+
+model PhysicianUser {
+  userId            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid @map("user_id")
+  cognitoUserId     String    @unique @db.VarChar(128) @map("cognito_user_id")
+  email             String    @unique @db.VarChar(255)
+  fullName          String    @db.VarChar(255) @map("full_name")
+  role              String    @default("PHYSICIAN") @db.VarChar(32)
+  npiNumber         String?   @unique @db.VarChar(10) @map("npi_number")
+  department        String?   @db.VarChar(64)
+  specialty         String?   @db.VarChar(64)
+  isActive          Boolean   @default(true) @map("is_active")
+  lastLoginAt       DateTime? @db.Timestamptz @map("last_login_at")
+  notificationPrefs Json      @default("{"critical":true,"session_complete":true,"daily_digest":false}") @map("notification_prefs")
+  createdAt         DateTime  @default(now()) @db.Timestamptz @map("created_at")
+  updatedAt         DateTime  @default(now()) @db.Timestamptz @map("updated_at")
+  isDeleted         Boolean   @default(false) @map("is_deleted")
+  deletedAt         DateTime? @db.Timestamptz @map("deleted_at")
+
+  encounters       Encounter[]
+  carePlans        CarePlan[]
+  feedback         FeedbackRLHF[]
+  recommendations  AIRecommendation[] @relation("ReviewedBy")
+
+  @@map("physician_users")
+  @@schema("users")
+}
+
+// --- CLINICAL SCHEMA ---
+
+model Patient {
+  patientId     String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid @map("patient_id")
+  fhirPatientId String    @unique @db.VarChar(64) @map("fhir_patient_id")
+  mrnHash       String    @unique @db.VarChar(64) @map("mrn_hash")
+  createdAt     DateTime  @default(now()) @db.Timestamptz @map("created_at")
+  updatedAt     DateTime  @default(now()) @db.Timestamptz @map("updated_at")
+  isDeleted     Boolean   @default(false) @map("is_deleted")
+  deletedAt     DateTime? @db.Timestamptz @map("deleted_at")
+
+  encounters Encounter[]
+
+  @@map("patients")
+  @@schema("clinical")
+}
+
+model Encounter {
+  encounterId         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid @map("encounter_id")
+  fhirEncounterId     String    @unique @db.VarChar(64) @map("fhir_encounter_id")
+  patientId           String    @db.Uuid @map("patient_id")
+  assignedPhysicianId String?   @db.Uuid @map("assigned_physician_id")
+  encounterType       String    @db.VarChar(32) @map("encounter_type")
+  status              String    @default("arrived") @db.VarChar(32)
+  priorityLevel       String    @default("routine") @db.VarChar(16) @map("priority_level")
+  admittedAt          DateTime? @db.Timestamptz @map("admitted_at")
+  dischargedAt        DateTime? @db.Timestamptz @map("discharged_at")
+  department          String?   @db.VarChar(64)
+  bedNumber           String?   @db.VarChar(16) @map("bed_number")
+  primaryDiagnosisCode String?  @db.VarChar(16) @map("primary_diagnosis_code")
+  chiefComplaintText  String?   @db.Text @map("chief_complaint_text")
+  eventbridgeEventId  String?   @db.VarChar(128) @map("eventbridge_event_id")
+  createdAt           DateTime  @default(now()) @db.Timestamptz @map("created_at")
+  updatedAt           DateTime  @default(now()) @db.Timestamptz @map("updated_at")
+  isDeleted           Boolean   @default(false) @map("is_deleted")
+  deletedAt           DateTime? @db.Timestamptz @map("deleted_at")
+
+  patient           Patient           @relation(fields: [patientId], references: [patientId])
+  assignedPhysician PhysicianUser?    @relation(fields: [assignedPhysicianId], references: [userId])
+  agentSessions     AgentSession[]
+  aiRecommendations AIRecommendation[]
+  carePlans         CarePlan[]
+
+  @@map("encounters")
+  @@schema("clinical")
+}
+
+model AgentSession {
+  sessionId             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid @map("session_id")
+  encounterId           String    @db.Uuid @map("encounter_id")
+  sessionStatus         String    @default("initiated") @db.VarChar(32) @map("session_status")
+  triageStartedAt       DateTime? @db.Timestamptz @map("triage_started_at")
+  triageCompletedAt     DateTime? @db.Timestamptz @map("triage_completed_at")
+  diagnosisStartedAt    DateTime? @db.Timestamptz @map("diagnosis_started_at")
+  diagnosisCompletedAt  DateTime? @db.Timestamptz @map("diagnosis_completed_at")
+  careCoordStartedAt    DateTime? @db.Timestamptz @map("care_coord_started_at")
+  careCoordCompletedAt  DateTime? @db.Timestamptz @map("care_coord_completed_at")
+  physicianReviewedAt   DateTime? @db.Timestamptz @map("physician_reviewed_at")
+  triageLatencyMs       Int?      @map("triage_latency_ms")
+  diagnosisLatencyMs    Int?      @map("diagnosis_latency_ms")
+  careCoordLatencyMs    Int?      @map("care_coord_latency_ms")
+  totalLatencyMs        Int?      @map("total_latency_ms")
+  redisSessionKey       String?   @db.VarChar(128) @map("redis_session_key")
+  agentTraceId          String?   @db.VarChar(128) @map("agent_trace_id")
+  sqsMessageId          String?   @db.VarChar(128) @map("sqs_message_id")
+  nimInferenceServer    String?   @db.VarChar(64) @map("nim_inference_server")
+  errorState            Json?     @map("error_state")
+  retryCount            Int       @default(0) @map("retry_count")
+  createdAt             DateTime  @default(now()) @db.Timestamptz @map("created_at")
+  updatedAt             DateTime  @default(now()) @db.Timestamptz @map("updated_at")
+
+  encounter         Encounter          @relation(fields: [encounterId], references: [encounterId])
+  aiRecommendations AIRecommendation[]
+  carePlans         CarePlan[]
+  mlModelRuns       MLModelRun[]
+  feedback          FeedbackRLHF[]
+
+  @@map("agent_sessions")
+  @@schema("clinical")
+}
+
+model AIRecommendation {
+  recommendationId  String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid @map("recommendation_id")
+  sessionId         String    @db.Uuid @map("session_id")
+  encounterId       String    @db.Uuid @map("encounter_id")
+  type              String    @db.VarChar(64)
+  contentJson       Json      @map("content_json")
+  confidenceScore   Decimal?  @db.Decimal(5, 4) @map("confidence_score")
+  modelName         String    @db.VarChar(64) @map("model_name")
+  modelVersion      String    @db.VarChar(32) @map("model_version")
+  evidenceSources   Json?     @map("evidence_sources")
+  rankOrder         Int?      @db.SmallInt @map("rank_order")
+  physicianAction   String?   @db.VarChar(32) @map("physician_action")
+  physicianNotes    String?   @db.Text @map("physician_notes")
+  reviewedAt        DateTime? @db.Timestamptz @map("reviewed_at")
+  reviewedBy        String?   @db.Uuid @map("reviewed_by")
+  createdAt         DateTime  @default(now()) @db.Timestamptz @map("created_at")
+
+  session           AgentSession  @relation(fields: [sessionId], references: [sessionId])
+  encounter         Encounter     @relation(fields: [encounterId], references: [encounterId])
+  reviewer          PhysicianUser? @relation("ReviewedBy", fields: [reviewedBy], references: [userId])
+  feedback          FeedbackRLHF[]
+
+  @@map("ai_recommendations")
+  @@schema("clinical")
+}
+
+model CarePlan {
+  carePlanId        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid @map("care_plan_id")
+  sessionId         String    @db.Uuid @map("session_id")
+  encounterId       String    @db.Uuid @map("encounter_id")
+  approvedBy        String?   @db.Uuid @map("approved_by")
+  soapNoteText      String?   @db.Text @map("soap_note_text")
+  soapNoteVersion   Int       @default(1) @db.SmallInt @map("soap_note_version")
+  priorAuthText     String?   @db.Text @map("prior_auth_text")
+  priorAuthVersion  Int       @default(1) @db.SmallInt @map("prior_auth_version")
+  referralSpecialty String?   @db.VarChar(64) @map("referral_specialty")
+  referralUrgency   String?   @db.VarChar(16) @map("referral_urgency")
+  referralReason    String?   @db.Text @map("referral_reason")
+  followUpDate      DateTime? @db.Date @map("follow_up_date")
+  additionalOrders  Json?     @map("additional_orders")
+  status            String    @default("draft") @db.VarChar(32)
+  approvedAt        DateTime? @db.Timestamptz @map("approved_at")
+  physicianSignature String?  @db.Text @map("physician_signature")
+  fhirDocumentRef   String?   @db.VarChar(64) @map("fhir_document_ref")
+  fhirServiceRequestId String? @db.VarChar(64) @map("fhir_service_request_id")
+  editHistory       Json?     @map("edit_history")
+  createdAt         DateTime  @default(now()) @db.Timestamptz @map("created_at")
+  updatedAt         DateTime  @default(now()) @db.Timestamptz @map("updated_at")
+
+  session           AgentSession @relation(fields: [sessionId], references: [sessionId])
+  encounter         Encounter    @relation(fields: [encounterId], references: [encounterId])
+  approver          PhysicianUser? @relation(fields: [approvedBy], references: [userId])
+
+  @@map("care_plans")
+  @@schema("clinical")
+}
+
+// --- AI SCHEMA ---
+
+model MLModelRun {
+  runId             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid @map("run_id")
+  sessionId         String    @db.Uuid @map("session_id")
+  encounterId       String    @db.Uuid @map("encounter_id")
+  modelName         String    @db.VarChar(64) @map("model_name")
+  modelVersion      String    @db.VarChar(32) @map("model_version")
+  endpointName      String    @db.VarChar(128) @map("endpoint_name")
+  invocationType    String    @db.VarChar(32) @map("invocation_type")
+  inputHash         String    @db.VarChar(64) @map("input_hash")
+  inputSizeBytes    Int?      @map("input_size_bytes")
+  outputJson        Json?     @map("output_json")
+  outputSizeBytes   Int?      @map("output_size_bytes")
+  latencyMs         Int       @map("latency_ms")
+  wasCached         Boolean   @default(false) @map("was_cached")
+  httpStatus        Int?      @db.SmallInt @map("http_status")
+  errorMessage      String?   @db.Text @map("error_message")
+  invokedAt         DateTime  @default(now()) @db.Timestamptz @map("invoked_at")
+
+  session           AgentSession @relation(fields: [sessionId], references: [sessionId])
+
+  @@map("ml_model_runs")
+  @@schema("ai")
+}
+
+model FeedbackRLHF {
+  feedbackId            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid @map("feedback_id")
+  recommendationId      String    @db.Uuid @map("recommendation_id")
+  sessionId             String    @db.Uuid @map("session_id")
+  submittedBy           String    @db.Uuid @map("submitted_by")
+  originalContent       String    @db.Text @map("original_content")
+  editedContent         String?   @db.Text @map("edited_content")
+  editType              String    @db.VarChar(32) @map("edit_type")
+  rejectionReason       String?   @db.VarChar(128) @map("rejection_reason")
+  rejectionNotes        String?   @db.Text @map("rejection_notes")
+  processedForTraining  Boolean   @default(false) @map("processed_for_training")
+  trainingBatchId       String?   @db.VarChar(64) @map("training_batch_id")
+  submittedAt           DateTime  @default(now()) @db.Timestamptz @map("submitted_at")
+
+  recommendation        AIRecommendation @relation(fields: [recommendationId], references: [recommendationId])
+  session               AgentSession     @relation(fields: [sessionId], references: [sessionId])
+  submitter             PhysicianUser    @relation(fields: [submittedBy], references: [userId])
+
+  @@map("feedback_rlhf")
+  @@schema("ai")
+}
+
+// --- AUDIT SCHEMA ---
+
+model AuditLog {
+  logId           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid @map("log_id")
+  userId          String?   @db.Uuid @map("user_id")
+  encounterId     String?   @db.Uuid @map("encounter_id")
+  sessionId       String?   @db.Uuid @map("session_id")
+  carePlanId      String?   @db.Uuid @map("care_plan_id")
+  actionType      String    @db.VarChar(64) @map("action_type")
+  resourceType    String?   @db.VarChar(64) @map("resource_type")
+  resourceId      String?   @db.VarChar(128) @map("resource_id")
+  ipAddress       String?   @db.Inet @map("ip_address")
+  userAgent       String?   @db.Text @map("user_agent")
+  requestId       String?   @db.VarChar(128) @map("request_id")
+  awsRegion       String?   @db.VarChar(32) @map("aws_region")
+  detailsJson     Json?     @map("details_json")
+  beforeState     Json?     @map("before_state")
+  afterState      Json?     @map("after_state")
+  outcome         String    @default("success") @db.VarChar(16)
+  phiAccessed     Boolean   @default(false) @map("phi_accessed")
+  timestamp       DateTime  @default(now()) @db.Timestamptz
+
+  @@map("audit_logs")
+  @@schema("audit")
+}

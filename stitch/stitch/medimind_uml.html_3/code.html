@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MediMind Login &amp; Role Selection</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&amp;family=DM+Sans:ital,wght@0,300;0,400;0,600;0,700;1,300&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style type="text/tailwindcss">
+        :root {
+            --bg: #050c14;
+            --surface: #0a1628;
+            --surface-hover: #0f2040;
+            --border: #1a3a5c;
+            --accent: #00d4ff;
+            --accent-glow: rgba(0, 212, 255, 0.3);
+            --accent2: #7b4fff;
+            --accent3: #00ff9d;
+            --warn: #ff6b35;
+            --text: #e2eaf4;
+            --muted: #5a7a99;
+            --white: #ffffff;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            background-image: 
+                linear-gradient(rgba(5, 12, 20, 0.9), rgba(5, 12, 20, 0.9)),
+                linear-gradient(var(--border) 1px, transparent 1px), 
+                linear-gradient(90deg, var(--border) 1px, transparent 1px);
+            background-size: 100% 100%, 40px 40px, 40px 40px;
+        }
+        .mono { font-family: 'Space Mono', monospace; }
+        .glass-panel {
+            background: rgba(10, 22, 40, 0.6);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+        }
+        .login-card {
+            background: rgba(10, 22, 40, 0.95);
+            border: 1px solid var(--border);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+        .role-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .role-card:hover {
+            border-color: var(--accent);
+            background: rgba(0, 212, 255, 0.05);
+            transform: translateY(-2px);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.1);
+        }
+        .glow-button {
+            box-shadow: 0 0 15px var(--accent-glow);
+            transition: all 0.2s ease;
+        }
+        .glow-button:hover {
+            box-shadow: 0 0 25px rgba(0, 212, 255, 0.5);
+            transform: scale(1.01);
+        }@keyframes pulse-grid {
+            0% { opacity: 0.3; }
+            50% { opacity: 0.5; }
+            100% { opacity: 0.3; }
+        }
+        .grid-overlay {
+            animation: pulse-grid 8s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="h-screen w-full flex flex-col relative overflow-hidden">
+<div class="fixed inset-0 pointer-events-none z-0">
+<div class="absolute -top-1/4 -right-1/4 w-[800px] h-[800px] bg-[var(--accent)] opacity-[0.08] blur-[150px] rounded-full"></div>
+<div class="absolute -bottom-1/4 -left-1/4 w-[800px] h-[800px] bg-[var(--accent2)] opacity-[0.08] blur-[150px] rounded-full"></div>
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[var(--surface-hover)] opacity-[0.2] blur-[100px] rounded-full"></div>
+</div>
+<main class="flex-1 flex flex-col items-center justify-center p-6 relative z-10 w-full max-w-7xl mx-auto">
+<div class="w-full max-w-md mb-12">
+<div class="login-card rounded-[14px] p-8 md:p-10 text-center relative overflow-hidden">
+<div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[var(--accent)] to-[var(--accent2)]"></div>
+<div class="flex items-center justify-center gap-6 mb-10 opacity-90">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded bg-white/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-white text-xl">local_hospital</span>
+</div>
+<span class="text-sm font-bold tracking-wider text-white">NORTH GENERAL</span>
+</div>
+<div class="h-8 w-px bg-[var(--border)]"></div>
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 bg-gradient-to-br from-[var(--accent)] to-[var(--accent2)] rounded flex items-center justify-center text-white font-bold text-lg">M</div>
+<span class="text-lg font-bold tracking-tight text-white">MediMind</span>
+</div>
+</div>
+<div class="space-y-6">
+<h1 class="text-2xl font-bold text-white mb-2">Secure Access Portal</h1>
+<p class="text-[var(--muted)] text-sm mb-8 px-4">Identify yourself to access the clinical intelligence platform using your organizational ID.</p>
+<button class="w-full flex items-center justify-center gap-3 py-4 bg-[var(--surface-hover)] border border-[var(--accent)] text-white rounded-lg font-bold glow-button group relative overflow-hidden">
+<div class="absolute inset-0 bg-[var(--accent)] opacity-10 group-hover:opacity-20 transition-opacity"></div>
+<span class="material-symbols-outlined text-[var(--accent)] group-hover:text-white transition-colors">lock</span>
+<span>Sign in with Hospital Credentials</span>
+<span class="material-symbols-outlined text-sm opacity-50 group-hover:translate-x-1 transition-transform">arrow_forward</span>
+</button>
+<div class="flex items-center justify-between text-xs mt-6">
+<a class="text-[var(--muted)] hover:text-[var(--accent)] transition-colors" href="#">Trouble logging in?</a>
+<span class="text-[var(--muted)] flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-[var(--accent3)]"></span>
+                            System Operational
+                        </span>
+</div>
+</div>
+</div>
+</div>
+<div class="w-full max-w-4xl animate-fade-in-up">
+<div class="text-center mb-6">
+<h3 class="text-[var(--muted)] text-xs font-bold uppercase tracking-[0.2em] mono mb-2">Select Role Workspace</h3>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<button class="role-card glass-panel rounded-xl p-6 text-left group flex flex-col h-full relative">
+<div class="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-[var(--accent)]">arrow_outward</span>
+</div>
+<div class="w-12 h-12 rounded-lg bg-[var(--surface)] border border-[var(--border)] flex items-center justify-center mb-4 group-hover:border-[var(--accent)] transition-colors">
+<span class="material-symbols-outlined text-[var(--accent)] text-2xl">stethoscope</span>
+</div>
+<h4 class="text-lg font-bold text-white mb-1">Physician</h4>
+<p class="text-xs text-[var(--muted)] mb-4">ER, ICU, and General Practice dashboard access.</p>
+<div class="mt-auto pt-4 border-t border-[var(--border)] flex items-center gap-2">
+<span class="text-[10px] font-mono text-[var(--accent3)] bg-[var(--accent3)]/10 px-2 py-0.5 rounded">INTAKE QUEUE</span>
+<span class="text-[10px] font-mono text-[var(--accent)] bg-[var(--accent)]/10 px-2 py-0.5 rounded">DIAGNOSIS AI</span>
+</div>
+</button>
+<button class="role-card glass-panel rounded-xl p-6 text-left group flex flex-col h-full relative">
+<div class="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-[var(--accent2)]">arrow_outward</span>
+</div>
+<div class="w-12 h-12 rounded-lg bg-[var(--surface)] border border-[var(--border)] flex items-center justify-center mb-4 group-hover:border-[var(--accent2)] transition-colors">
+<span class="material-symbols-outlined text-[var(--accent2)] text-2xl">medication</span>
+</div>
+<h4 class="text-lg font-bold text-white mb-1">Nurse</h4>
+<p class="text-xs text-[var(--muted)] mb-4">Patient monitoring, vitals entry, and care coordination.</p>
+<div class="mt-auto pt-4 border-t border-[var(--border)] flex items-center gap-2">
+<span class="text-[10px] font-mono text-[var(--accent2)] bg-[var(--accent2)]/10 px-2 py-0.5 rounded">VITALS</span>
+<span class="text-[10px] font-mono text-[var(--accent)] bg-[var(--accent)]/10 px-2 py-0.5 rounded">TRIAGE</span>
+</div>
+</button>
+<button class="role-card glass-panel rounded-xl p-6 text-left group flex flex-col h-full relative">
+<div class="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-[var(--warn)]">arrow_outward</span>
+</div>
+<div class="w-12 h-12 rounded-lg bg-[var(--surface)] border border-[var(--border)] flex items-center justify-center mb-4 group-hover:border-[var(--warn)] transition-colors">
+<span class="material-symbols-outlined text-[var(--warn)] text-2xl">admin_panel_settings</span>
+</div>
+<h4 class="text-lg font-bold text-white mb-1">Administrator</h4>
+<p class="text-xs text-[var(--muted)] mb-4">System configuration, user management, and analytics.</p>
+<div class="mt-auto pt-4 border-t border-[var(--border)] flex items-center gap-2">
+<span class="text-[10px] font-mono text-[var(--warn)] bg-[var(--warn)]/10 px-2 py-0.5 rounded">CONFIG</span>
+<span class="text-[10px] font-mono text-[var(--muted)] bg-[var(--muted)]/10 px-2 py-0.5 rounded">AUDIT</span>
+</div>
+</button>
+</div>
+</div>
+</main>
+<footer class="w-full bg-[var(--surface)] border-t border-[var(--border)] py-4 px-6 z-20">
+<div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[var(--muted)] text-lg">lock</span>
+<p class="text-[10px] text-[var(--muted)] max-w-xl leading-tight">
+<strong class="text-[var(--text)]">HIPAA COMPLIANCE NOTICE:</strong> This system contains Protected Health Information (PHI). 
+                    Access is restricted to authorized personnel only. Unauthorized access, use, or disclosure is a violation of federal law and may result in penalties. 
+                    All activity is logged and monitored.
+                </p>
+</div>
+<div class="flex items-center gap-4">
+<span class="text-[10px] mono text-[var(--muted)]">v2.4.0-stable</span>
+<div class="h-3 w-px bg-[var(--border)]"></div>
+<a class="text-[10px] text-[var(--muted)] hover:text-white transition-colors" href="#">Privacy Policy</a>
+<a class="text-[10px] text-[var(--muted)] hover:text-white transition-colors" href="#">Terms of Service</a>
+</div>
+</div>
+</footer>
+
+</body></html>

@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MediMind AI Care Package Review</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&amp;family=DM+Sans:ital,wght@0,300;0,400;0,600;0,700;1,300&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style type="text/tailwindcss">
+        :root {
+            --bg: #050c14;
+            --surface: #0a1628;
+            --surface-hover: #0f2040;
+            --border: #1a3a5c;
+            --accent: #00d4ff;
+            --accent-glow: rgba(0, 212, 255, 0.3);
+            --accent2: #7b4fff;
+            --accent3: #00ff9d;
+            --warn: #ff6b35;
+            --danger: #ef4444;
+            --success: #10b981;
+            --text: #e2eaf4;
+            --muted: #5a7a99;
+            --white: #ffffff;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+        }
+        .mono { font-family: 'Space Mono', monospace; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: var(--bg); }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+        .glass-panel {
+            background: rgba(10, 22, 40, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+        }
+        .gradient-border {
+            position: relative;
+        }
+        .gradient-border::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 0.5;
+        }
+        .live-indicator {
+            width: 8px; height: 8px;
+            background: var(--accent3);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--accent3);
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 0.5; box-shadow: 0 0 0 0 rgba(0, 255, 157, 0.4); }
+            70% { opacity: 1; box-shadow: 0 0 0 4px rgba(0, 255, 157, 0); }
+            100% { opacity: 0.5; box-shadow: 0 0 0 0 rgba(0, 255, 157, 0); }
+        }
+        .agent-pill {
+            @apply px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider mono;
+        }
+        .shap-bar-bg {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        .sparkline {
+            stroke: var(--accent3);
+            stroke-width: 2;
+            fill: none;
+        }
+    </style>
+</head>
+<body class="h-screen flex overflow-hidden text-sm">
+<aside class="w-64 flex flex-col border-r border-[var(--border)] glass-panel z-20 shrink-0">
+<div class="p-6 gradient-border">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 bg-gradient-to-br from-[var(--accent)] to-[var(--accent2)] rounded-lg flex items-center justify-center text-white font-bold text-xl">M</div>
+<div>
+<h1 class="text-white font-bold tracking-tight text-lg leading-tight">MediMind</h1>
+<p class="text-[var(--accent)] text-[10px] uppercase tracking-[0.2em] font-light">Agentic Intelligence</p>
+</div>
+</div>
+</div>
+<nav class="flex-1 px-4 py-6 space-y-2">
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg bg-[var(--surface-hover)] text-[var(--accent)] border border-[var(--accent-glow)]" href="#">
+<span class="material-symbols-outlined text-xl">clinical_notes</span>
+<span class="font-semibold text-sm">Review Queue</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-[var(--muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)] transition-all" href="#">
+<span class="material-symbols-outlined text-xl">analytics</span>
+<span class="font-semibold text-sm">Analytics</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-[var(--muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)] transition-all" href="#">
+<span class="material-symbols-outlined text-xl">history</span>
+<span class="font-semibold text-sm">History</span>
+</a>
+</nav>
+<div class="p-4 border-t border-[var(--border)] bg-[var(--bg)] bg-opacity-50">
+<div class="flex items-center justify-between mb-4">
+<div class="flex items-center gap-2">
+<div class="live-indicator"></div>
+<span class="text-[11px] font-bold uppercase tracking-widest text-[var(--muted)]">Processing</span>
+</div>
+<span class="text-[10px] mono text-[var(--accent)]">46ms</span>
+</div>
+<div class="space-y-3 h-32 overflow-y-auto custom-scrollbar text-[10px] mono">
+<div class="text-[var(--accent3)] opacity-80">
+<span class="text-[var(--muted)]">[14:22:01]</span> RiskAgent: SHAP calc done
+            </div>
+<div class="text-[var(--accent2)] opacity-80">
+<span class="text-[var(--muted)]">[14:22:04]</span> DiagAgent: ICD-10 mapped
+            </div>
+</div>
+</div>
+</aside>
+<div class="flex-1 flex flex-col relative overflow-hidden bg-[var(--bg)]">
+<header class="h-16 flex items-center justify-between px-8 border-b border-[var(--border)] glass-panel shrink-0 z-10">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-full bg-[var(--surface)] border border-[var(--border)] flex items-center justify-center text-[var(--accent)] text-sm font-bold">JD</div>
+<div>
+<h2 class="text-white font-bold text-lg leading-tight">John Doe <span class="text-[var(--muted)] font-normal text-sm ml-2">58M • MRN-442991</span></h2>
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+<span class="text-[10px] font-bold text-red-400 uppercase tracking-wider">High Acuity • ER Room 402B</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<div class="px-3 py-1 rounded bg-[var(--accent)]/10 border border-[var(--accent)]/30 text-[var(--accent)] text-xs mono flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">bolt</span>
+                Generated in 44.2s
+            </div>
+<div class="h-8 w-[1px] bg-[var(--border)]"></div>
+<div class="flex items-center gap-3">
+<div class="text-right">
+<div class="text-white font-bold text-sm">Dr. Sarah Jenkins</div>
+<div class="text-[var(--muted)] text-[10px] font-medium uppercase">Attending • ER</div>
+</div>
+<div class="w-9 h-9 rounded-full bg-[var(--surface-hover)] border border-[var(--accent)] flex items-center justify-center text-[var(--accent)]">
+<span class="material-symbols-outlined text-lg">person</span>
+</div>
+</div>
+</div>
+</header>
+<main class="flex-1 flex overflow-hidden">
+<section class="w-[60%] flex flex-col border-r border-[var(--border)] bg-[var(--bg)]/50 overflow-y-auto custom-scrollbar p-6 space-y-6">
+<div class="glass-panel rounded-xl p-5 border-l-4 border-l-[var(--warn)]">
+<div class="flex justify-between items-start mb-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[var(--warn)]">analytics</span>
+<h3 class="text-white font-bold text-sm uppercase tracking-wider">Risk Analysis</h3>
+</div>
+<span class="agent-pill bg-[var(--warn)]/10 text-[var(--warn)]">Risk Score: 0.87 (Critical)</span>
+</div>
+<div class="grid grid-cols-2 gap-6">
+<div>
+<div class="text-[10px] text-[var(--muted)] uppercase mono mb-2">Primary Drivers (SHAP Values)</div>
+<div class="space-y-3">
+<div class="flex items-center gap-2 text-xs">
+<span class="w-24 text-right text-[var(--text)]">D-Dimer</span>
+<div class="flex-1 h-2 shap-bar-bg rounded-full overflow-hidden relative">
+<div class="absolute left-0 top-0 bottom-0 bg-[var(--warn)] w-[85%] rounded-full"></div>
+</div>
+<span class="w-8 text-[var(--warn)] font-bold">+2.4</span>
+</div>
+<div class="flex items-center gap-2 text-xs">
+<span class="w-24 text-right text-[var(--text)]">Hypoxia</span>
+<div class="flex-1 h-2 shap-bar-bg rounded-full overflow-hidden relative">
+<div class="absolute left-0 top-0 bottom-0 bg-[var(--warn)] w-[65%] rounded-full"></div>
+</div>
+<span class="w-8 text-[var(--warn)] font-bold">+1.8</span>
+</div>
+<div class="flex items-center gap-2 text-xs">
+<span class="w-24 text-right text-[var(--text)]">Tachycardia</span>
+<div class="flex-1 h-2 shap-bar-bg rounded-full overflow-hidden relative">
+<div class="absolute left-0 top-0 bottom-0 bg-[var(--warn)]/60 w-[45%] rounded-full"></div>
+</div>
+<span class="w-8 text-[var(--warn)] font-bold">+1.2</span>
+</div>
+</div>
+</div>
+<div class="bg-[var(--surface)] p-3 rounded-lg border border-[var(--border)]">
+<div class="text-[10px] text-[var(--muted)] uppercase mono mb-1">Clinical Insight</div>
+<p class="text-xs text-[var(--text)] leading-relaxed">
+<span class="text-[var(--warn)] font-bold">High Readmission Probability.</span> Patient profile matches cluster 4 (Post-travel PE risk). Consider aggressive anticoagulation strategy if no contraindications.
+                        </p>
+</div>
+</div>
+</div>
+<div class="glass-panel rounded-xl p-5 border-l-4 border-l-[var(--accent2)]">
+<div class="flex justify-between items-start mb-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[var(--accent2)]">psychology</span>
+<h3 class="text-white font-bold text-sm uppercase tracking-wider">Differential Diagnosis</h3>
+</div>
+<span class="agent-pill bg-[var(--accent2)]/10 text-[var(--accent2)]">Top 3 Candidates</span>
+</div>
+<div class="space-y-3">
+<div class="flex items-center p-3 bg-[var(--surface)] border border-[var(--accent2)]/50 rounded-lg relative overflow-hidden group hover:bg-[var(--surface-hover)] transition-colors cursor-pointer">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-[var(--accent2)]"></div>
+<div class="w-8 text-center text-[var(--accent2)] font-bold text-lg mr-3">1</div>
+<div class="flex-1">
+<div class="flex justify-between">
+<span class="text-white font-bold text-sm">Pulmonary Embolism</span>
+<span class="text-[var(--accent2)] font-bold mono">92% Conf.</span>
+</div>
+<div class="flex items-center gap-2 mt-1">
+<span class="text-[10px] bg-[var(--bg)] px-1.5 py-0.5 rounded text-[var(--muted)] border border-[var(--border)] font-mono">ICD-10: I26.99</span>
+<span class="text-[10px] text-[var(--muted)]">Wells Score: 6.0 (High)</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-[var(--accent2)] ml-4">chevron_right</span>
+</div>
+<div class="flex items-center p-3 bg-[var(--surface)] border border-[var(--border)] rounded-lg relative overflow-hidden group hover:bg-[var(--surface-hover)] transition-colors cursor-pointer opacity-80">
+<div class="w-8 text-center text-[var(--muted)] font-bold text-lg mr-3">2</div>
+<div class="flex-1">
+<div class="flex justify-between">
+<span class="text-[var(--text)] font-semibold text-sm">Acute Coronary Syndrome</span>
+<span class="text-[var(--muted)] font-bold mono">44% Conf.</span>
+</div>
+<div class="flex items-center gap-2 mt-1">
+<span class="text-[10px] bg-[var(--bg)] px-1.5 py-0.5 rounded text-[var(--muted)] border border-[var(--border)] font-mono">ICD-10: I24.9</span>
+</div>
+</div>
+</div>
+<div class="flex items-center p-3 bg-[var(--surface)] border border-[var(--border)] rounded-lg relative overflow-hidden group hover:bg-[var(--surface-hover)] transition-colors cursor-pointer opacity-60">
+<div class="w-8 text-center text-[var(--muted)] font-bold text-lg mr-3">3</div>
+<div class="flex-1">
+<div class="flex justify-between">
+<span class="text-[var(--text)] font-semibold text-sm">Pneumonia</span>
+<span class="text-[var(--muted)] font-bold mono">15% Conf.</span>
+</div>
+<div class="flex items-center gap-2 mt-1">
+<span class="text-[10px] bg-[var(--bg)] px-1.5 py-0.5 rounded text-[var(--muted)] border border-[var(--border)] font-mono">ICD-10: J18.9</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-6">
+<div class="glass-panel rounded-xl p-5 border-l-4 border-l-[var(--accent)]">
+<div class="flex items-center gap-2 mb-3">
+<span class="material-symbols-outlined text-[var(--accent)]">radiology</span>
+<h3 class="text-white font-bold text-sm uppercase tracking-wider">Radiology AI</h3>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between items-center text-xs border-b border-[var(--border)] pb-2">
+<span class="text-[var(--text)]">Cardiomegaly</span>
+<span class="px-2 py-0.5 bg-[var(--accent)]/10 text-[var(--accent)] rounded font-bold mono">DETECTED</span>
+</div>
+<div class="flex justify-between items-center text-xs border-b border-[var(--border)] pb-2">
+<span class="text-[var(--text)]">Pleural Effusion</span>
+<span class="px-2 py-0.5 bg-[var(--surface)] text-[var(--muted)] rounded font-bold mono">ABSENT</span>
+</div>
+<div class="flex justify-between items-center text-xs">
+<span class="text-[var(--text)]">Pneumothorax</span>
+<span class="px-2 py-0.5 bg-[var(--surface)] text-[var(--muted)] rounded font-bold mono">ABSENT</span>
+</div>
+</div>
+</div>
+<div class="glass-panel rounded-xl p-5 border-l-4 border-l-[var(--danger)]">
+<div class="flex items-center gap-2 mb-3">
+<span class="material-symbols-outlined text-[var(--danger)]">medication_liquid</span>
+<h3 class="text-white font-bold text-sm uppercase tracking-wider">Drug Interactions</h3>
+</div>
+<div class="bg-red-950/20 border border-red-900/40 rounded p-3 mb-2">
+<div class="flex items-center gap-2 mb-1">
+<span class="material-symbols-outlined text-[var(--danger)] text-xs">warning</span>
+<span class="text-[var(--danger)] text-xs font-bold uppercase">Major Severity</span>
+</div>
+<p class="text-[10px] text-red-200 leading-tight">Metformin + Contrast Media. Risk of Lactic Acidosis. Hold Metformin 48h.</p>
+</div>
+</div>
+</div>
+<div class="glass-panel rounded-xl p-5 border-t border-[var(--border)]">
+<div class="flex justify-between items-center mb-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[var(--text)]">edit_note</span>
+<h3 class="text-white font-bold text-sm uppercase tracking-wider">AI Generated SOAP</h3>
+</div>
+<button class="text-xs text-[var(--accent)] hover:text-white transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">edit</span> Edit
+                    </button>
+</div>
+<div class="w-full bg-[var(--surface)] border border-[var(--border)] rounded-lg p-4 font-mono text-xs text-[var(--text)] leading-relaxed focus-within:border-[var(--accent)] transition-colors">
+<p class="mb-2"><strong class="text-[var(--accent)]">S:</strong> 58M p/w acute substernal CP x2hrs. Radiates to L shoulder. Dyspnea (+). Travel hx (SYD-&gt;LAX).</p>
+<p class="mb-2"><strong class="text-[var(--accent)]">O:</strong> BP 142/90, HR 105. D-dimer 750+. CT-PE pending.</p>
+<p class="mb-2"><strong class="text-[var(--accent)]">A:</strong> Suspicion PE (High). R/O ACS.</p>
+<p><strong class="text-[var(--accent)]">P:</strong> 1. CTA Pulm. 2. Start Enoxaparin (hold Metformin). 3. Admit Telemetry.</p>
+</div>
+</div>
+<div class="h-10"></div>
+</section>
+<section class="w-[40%] bg-[var(--surface)] flex flex-col border-l border-[var(--border)]">
+<div class="p-6 border-b border-[var(--border)]">
+<h3 class="text-[var(--muted)] text-xs font-bold uppercase tracking-widest mb-4">Live Vitals</h3>
+<div class="grid grid-cols-2 gap-4">
+<div class="bg-[var(--bg)] rounded-xl p-4 border border-[var(--border)] relative overflow-hidden">
+<div class="flex justify-between items-start mb-2">
+<span class="text-[var(--muted)] text-[10px] uppercase font-bold">Heart Rate</span>
+<span class="material-symbols-outlined text-[var(--warn)] text-sm animate-pulse">favorite</span>
+</div>
+<div class="flex items-end gap-2">
+<span class="text-3xl font-bold text-white mono">105</span>
+<span class="text-[10px] text-[var(--muted)] mb-1">bpm</span>
+</div>
+<svg class="w-full h-8 mt-2" viewBox="0 0 100 20">
+<path class="sparkline" d="M0 10 Q 10 5, 20 10 T 40 10 T 60 5 T 80 15 T 100 10" fill="none" stroke="var(--warn)"></path>
+</svg>
+</div>
+<div class="bg-[var(--bg)] rounded-xl p-4 border border-[var(--border)]">
+<div class="flex justify-between items-start mb-2">
+<span class="text-[var(--muted)] text-[10px] uppercase font-bold">Blood Pressure</span>
+</div>
+<div class="flex items-end gap-2">
+<span class="text-3xl font-bold text-white mono">142/90</span>
+<span class="text-[10px] text-[var(--muted)] mb-1">mmHg</span>
+</div>
+<svg class="w-full h-8 mt-2" viewBox="0 0 100 20">
+<path class="sparkline" d="M0 12 Q 25 12, 50 12 T 100 12" fill="none" stroke="var(--accent)"></path>
+</svg>
+</div>
+<div class="bg-[var(--bg)] rounded-xl p-4 border border-[var(--border)]">
+<div class="flex justify-between items-start mb-2">
+<span class="text-[var(--muted)] text-[10px] uppercase font-bold">O2 Sat</span>
+</div>
+<div class="flex items-end gap-2">
+<span class="text-3xl font-bold text-[var(--accent3)] mono">94</span>
+<span class="text-[10px] text-[var(--muted)] mb-1">%</span>
+</div>
+<svg class="w-full h-8 mt-2" viewBox="0 0 100 20">
+<path class="sparkline" d="M0 10 L 20 10 L 25 5 L 30 15 L 35 10 L 100 10" fill="none" stroke="var(--accent3)"></path>
+</svg>
+</div>
+<div class="bg-[var(--bg)] rounded-xl p-4 border border-[var(--border)]">
+<div class="flex justify-between items-start mb-2">
+<span class="text-[var(--muted)] text-[10px] uppercase font-bold">Temp</span>
+</div>
+<div class="flex items-end gap-2">
+<span class="text-3xl font-bold text-white mono">98.9</span>
+<span class="text-[10px] text-[var(--muted)] mb-1">°F</span>
+</div>
+<div class="h-8 mt-2 flex items-center">
+<div class="w-full bg-[var(--surface-hover)] h-1 rounded overflow-hidden">
+<div class="bg-[var(--text)] w-1/2 h-full"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="p-6 flex-1 overflow-y-auto custom-scrollbar">
+<div class="mb-8">
+<h3 class="text-[var(--muted)] text-xs font-bold uppercase tracking-widest mb-3 flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">block</span> Allergies
+                    </h3>
+<div class="flex flex-wrap gap-2">
+<span class="px-3 py-1 rounded-full bg-red-950/40 border border-red-900/60 text-red-300 text-xs font-semibold flex items-center gap-1">
+                            Penicillin <span class="text-[10px] opacity-60">(Anaphylaxis)</span>
+</span>
+<span class="px-3 py-1 rounded-full bg-[var(--surface-hover)] border border-[var(--border)] text-[var(--muted)] text-xs font-semibold">
+                            Sulfa Drugs
+                        </span>
+</div>
+</div>
+<div class="mb-8">
+<h3 class="text-[var(--muted)] text-xs font-bold uppercase tracking-widest mb-3 flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">pill</span> Active Medications
+                    </h3>
+<div class="space-y-2">
+<div class="p-3 rounded-lg bg-[var(--bg)] border border-[var(--border)] flex justify-between items-center">
+<div>
+<div class="text-sm font-semibold text-white">Metformin</div>
+<div class="text-[10px] text-[var(--muted)]">500mg BID • Diabetes Type 2</div>
+</div>
+<span class="material-symbols-outlined text-[var(--warn)] text-lg" title="Interaction Alert">warning</span>
+</div>
+<div class="p-3 rounded-lg bg-[var(--bg)] border border-[var(--border)] flex justify-between items-center">
+<div>
+<div class="text-sm font-semibold text-white">Lisinopril</div>
+<div class="text-[10px] text-[var(--muted)]">10mg Daily • Hypertension</div>
+</div>
+<span class="material-symbols-outlined text-[var(--success)] text-lg">check_circle</span>
+</div>
+<div class="p-3 rounded-lg bg-[var(--bg)] border border-[var(--border)] flex justify-between items-center">
+<div>
+<div class="text-sm font-semibold text-white">Atorvastatin</div>
+<div class="text-[10px] text-[var(--muted)]">20mg HS • Hyperlipidemia</div>
+</div>
+<span class="material-symbols-outlined text-[var(--success)] text-lg">check_circle</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<div class="h-20 bg-[var(--bg)] border-t border-[var(--border)] glass-panel px-8 flex items-center justify-between shrink-0 z-20 shadow-[0_-10px_40px_rgba(0,0,0,0.5)]">
+<div class="flex items-center gap-4">
+<span class="text-[10px] mono text-[var(--muted)]">MD APPROVAL REQUIRED<br/>ID: 992-GEN-AI-44</span>
+</div>
+<div class="flex gap-4">
+<button class="px-6 py-3 rounded-xl border border-[var(--border)] text-[var(--text)] font-bold text-sm hover:bg-[var(--surface-hover)] transition-all flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">edit</span> Edit
+            </button>
+<button class="px-6 py-3 rounded-xl border border-red-900/50 text-red-400 font-bold text-sm hover:bg-red-950/30 transition-all flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">close</span> Reject
+            </button>
+<button class="px-8 py-3 rounded-xl bg-[var(--success)] text-white font-bold text-sm hover:bg-emerald-400 transition-all shadow-[0_0_20px_rgba(16,185,129,0.3)] hover:scale-[1.02] active:scale-95 flex items-center gap-2">
+<span class="material-symbols-outlined text-lg">verified</span> Approve &amp; Sign
+            </button>
+</div>
+</div>
+</div>
+<div class="fixed inset-0 pointer-events-none z-0">
+<div class="absolute top-0 left-0 w-full h-full opacity-[0.03]" style="background-image: linear-gradient(var(--accent) 1px, transparent 1px), linear-gradient(90deg, var(--accent) 1px, transparent 1px); background-size: 50px 50px;"></div>
+<div class="absolute -top-1/4 -right-1/4 w-[600px] h-[600px] bg-[var(--accent)] opacity-10 blur-[120px] rounded-full"></div>
+<div class="absolute bottom-0 left-0 w-[500px] h-[500px] bg-[var(--accent2)] opacity-05 blur-[100px] rounded-full"></div>
+</div>
+
+</body></html>

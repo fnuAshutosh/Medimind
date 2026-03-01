@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MediMind Patient History Timeline</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&amp;family=DM+Sans:ital,wght@0,300;0,400;0,600;0,700;1,300&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style type="text/tailwindcss">
+        :root {
+            --bg: #050c14;
+            --surface: #0a1628;
+            --surface-hover: #0f2040;
+            --border: #1a3a5c;
+            --accent: #00d4ff;
+            --accent-glow: rgba(0, 212, 255, 0.3);
+            --accent2: #7b4fff;
+            --accent3: #00ff9d;
+            --warn: #ff6b35;
+            --text: #e2eaf4;
+            --muted: #5a7a99;
+            --white: #ffffff;
+            --card-encounter: #3b82f6;
+            --card-lab: #10b981;
+            --card-med: #8b5cf6;
+            --card-rad: #f59e0b;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+        }
+        .mono { font-family: 'Space Mono', monospace; }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: var(--bg); }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+        .glass-panel {
+            background: rgba(10, 22, 40, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+        }
+        .gradient-border {
+            position: relative;
+        }
+        .gradient-border::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 0.5;
+        }
+        .live-indicator {
+            width: 8px; height: 8px;
+            background: var(--accent3);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--accent3);
+        }
+        .timeline-line::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 23px;
+            width: 2px;
+            background: var(--border);
+            z-index: 0;
+        }
+        .sparkline path {
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 0;
+        }
+        .gantt-bar {
+            position: relative;
+            overflow: hidden;
+        }
+        .gantt-bar::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+        }
+    </style>
+</head>
+<body class="h-screen flex overflow-hidden">
+<aside class="w-72 flex flex-col border-r border-[var(--border)] glass-panel z-20 shrink-0">
+<div class="p-6 gradient-border">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 bg-gradient-to-br from-[var(--accent)] to-[var(--accent2)] rounded-lg flex items-center justify-center text-white font-bold text-xl">M</div>
+<div>
+<h1 class="text-white font-bold tracking-tight text-lg leading-tight">MediMind</h1>
+<p class="text-[var(--accent)] text-[10px] uppercase tracking-[0.2em] font-light">Agentic Intelligence</p>
+</div>
+</div>
+</div>
+<nav class="flex-1 px-4 py-6 space-y-2">
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-[var(--muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)] transition-all" href="#">
+<span class="material-symbols-outlined text-xl">clinical_notes</span>
+<span class="font-semibold text-sm">Patient Queue</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-[var(--muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)] transition-all" href="#">
+<span class="material-symbols-outlined text-xl">analytics</span>
+<span class="font-semibold text-sm">Analytics</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg bg-[var(--surface-hover)] text-[var(--accent)] border border-[var(--accent-glow)]" href="#">
+<span class="material-symbols-outlined text-xl">history</span>
+<span class="font-semibold text-sm">History</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-[var(--muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)] transition-all" href="#">
+<span class="material-symbols-outlined text-xl">settings</span>
+<span class="font-semibold text-sm">Settings</span>
+</a>
+</nav>
+<div class="p-4 border-t border-[var(--border)] bg-[var(--bg)] bg-opacity-50">
+<div class="flex items-center justify-between mb-4">
+<div class="flex items-center gap-2">
+<div class="live-indicator"></div>
+<span class="text-[11px] font-bold uppercase tracking-widest text-[var(--muted)]">Live Feed</span>
+</div>
+<span class="text-[10px] mono text-[var(--accent)]">12ms latency</span>
+</div>
+<div class="space-y-3 h-48 overflow-y-auto custom-scrollbar text-[11px] mono">
+<div class="text-[var(--accent3)] opacity-80">
+<span class="text-[var(--muted)]">[14:22:01]</span> HistoryAgent: Aggregating 5yr data...
+                </div>
+<div class="text-[var(--accent2)] opacity-80">
+<span class="text-[var(--muted)]">[14:22:04]</span> NarrativeLLM: Summarizing cardiology events...
+                </div>
+<div class="text-[var(--accent)] opacity-80">
+<span class="text-[var(--muted)]">[14:22:08]</span> TrendEngine: Troponin sparkline generated.
+                </div>
+</div>
+</div>
+</aside>
+<div class="flex-1 flex flex-col relative overflow-hidden">
+<header class="h-20 flex items-center justify-between px-8 border-b border-[var(--border)] glass-panel shrink-0 z-10">
+<div class="flex items-center gap-6 flex-1">
+<div class="relative w-96">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]">search</span>
+<input class="w-full bg-[var(--surface)] border border-[var(--border)] rounded-full py-2 pl-10 pr-4 text-sm focus:outline-none focus:border-[var(--accent)] transition-colors" placeholder="Search timeline events, meds, or providers..." type="text"/>
+</div>
+<div class="flex items-center gap-4 border-l border-[var(--border)] pl-6">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-[var(--surface)] border border-[var(--border)] flex items-center justify-center text-[var(--accent)] text-lg font-bold">JD</div>
+<div>
+<h2 class="text-white text-sm font-bold tracking-tight">John Doe, 58M</h2>
+<p class="text-[var(--muted)] text-[10px] mono">ID: 442991 • DOB: 05/12/1965</p>
+</div>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="flex items-center gap-2 px-3 py-1.5 bg-[var(--surface)] border border-[var(--border)] rounded-lg text-xs font-semibold hover:border-[var(--accent)] transition-all text-[var(--muted)] hover:text-white">
+<span class="material-symbols-outlined text-sm">print</span> Export
+                </button>
+<div class="text-right border-l border-[var(--border)] pl-4">
+<div class="text-white font-bold text-sm">Dr. Sarah Jenkins</div>
+<div class="text-[var(--muted)] text-[10px] font-medium uppercase tracking-tighter">Attending Physician</div>
+</div>
+<div class="w-10 h-10 rounded-full border-2 border-[var(--accent)] p-0.5">
+<div class="w-full h-full rounded-full bg-[var(--surface-hover)] flex items-center justify-center text-[var(--accent)]">
+<span class="material-symbols-outlined">person</span>
+</div>
+</div>
+</div>
+</header>
+<main class="flex-1 flex overflow-hidden relative">
+<section class="w-96 flex flex-col border-r border-[var(--border)] bg-[var(--bg)]/50 shrink-0">
+<div class="p-6 border-b border-[var(--border)]">
+<div class="flex justify-between items-center mb-4">
+<h2 class="text-white font-bold text-sm uppercase tracking-widest mono">Timeline Summary</h2>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-9 h-5 bg-[var(--surface)] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[var(--accent)]"></div>
+<span class="ml-2 text-[10px] font-bold text-[var(--accent)] mono">AI NARRATIVE ON</span>
+</label>
+</div>
+<div class="p-4 rounded-xl glass-panel border border-[var(--accent)]/30 bg-[var(--accent)]/5 relative overflow-hidden">
+<div class="absolute top-0 right-0 p-2 opacity-20">
+<span class="material-symbols-outlined text-4xl text-[var(--accent)]">auto_awesome</span>
+</div>
+<h3 class="text-[var(--accent)] font-bold text-xs mb-2 flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">smart_toy</span> AI GENERATED SUMMARY
+                        </h3>
+<p class="text-[13px] leading-relaxed text-[var(--text)] font-light">
+                            Patient has a <strong class="text-white font-medium">5-year history of hypertension</strong> and Type 2 Diabetes. Notable for <strong class="text-white font-medium">three ER visits</strong> related to chest pain in 2021 and 2023, ruled out for MI. Medication adherence has been fluctuating (68%). Recent labs show elevated HbA1c (8.2%) and emerging renal insufficiency. <br/><br/>
+<span class="text-[var(--warn)] text-xs font-bold">⚠️ ALERT:</span> Recent Enoxaparin prescription conflicts with history of heparin-induced thrombocytopenia (2019).
+                        </p>
+</div>
+</div>
+<div class="flex-1 overflow-y-auto custom-scrollbar p-6 space-y-6">
+<div>
+<h4 class="text-[var(--muted)] text-[10px] font-bold uppercase tracking-widest mb-3 mono">Event Filters</h4>
+<div class="space-y-2">
+<label class="flex items-center gap-3 p-2 rounded hover:bg-[var(--surface)] cursor-pointer transition-colors group">
+<input checked="" class="rounded border-[var(--border)] bg-[var(--bg)] text-[var(--card-encounter)] focus:ring-0 w-4 h-4" type="checkbox"/>
+<span class="w-2 h-2 rounded-full bg-[var(--card-encounter)]"></span>
+<span class="text-sm text-[var(--text)] group-hover:text-white">Encounters (12)</span>
+</label>
+<label class="flex items-center gap-3 p-2 rounded hover:bg-[var(--surface)] cursor-pointer transition-colors group">
+<input checked="" class="rounded border-[var(--border)] bg-[var(--bg)] text-[var(--card-lab)] focus:ring-0 w-4 h-4" type="checkbox"/>
+<span class="w-2 h-2 rounded-full bg-[var(--card-lab)]"></span>
+<span class="text-sm text-[var(--text)] group-hover:text-white">Labs (45)</span>
+</label>
+<label class="flex items-center gap-3 p-2 rounded hover:bg-[var(--surface)] cursor-pointer transition-colors group">
+<input checked="" class="rounded border-[var(--border)] bg-[var(--bg)] text-[var(--card-med)] focus:ring-0 w-4 h-4" type="checkbox"/>
+<span class="w-2 h-2 rounded-full bg-[var(--card-med)]"></span>
+<span class="text-sm text-[var(--text)] group-hover:text-white">Medications (8)</span>
+</label>
+<label class="flex items-center gap-3 p-2 rounded hover:bg-[var(--surface)] cursor-pointer transition-colors group">
+<input checked="" class="rounded border-[var(--border)] bg-[var(--bg)] text-[var(--card-rad)] focus:ring-0 w-4 h-4" type="checkbox"/>
+<span class="w-2 h-2 rounded-full bg-[var(--card-rad)]"></span>
+<span class="text-sm text-[var(--text)] group-hover:text-white">Radiology (5)</span>
+</label>
+</div>
+</div>
+<div>
+<h4 class="text-[var(--muted)] text-[10px] font-bold uppercase tracking-widest mb-3 mono">Vital Trends (5yr)</h4>
+<div class="bg-[var(--surface)] rounded-lg p-3 border border-[var(--border)]">
+<div class="flex justify-between items-end mb-2">
+<span class="text-xs text-[var(--muted)]">HbA1c</span>
+<span class="text-sm font-bold text-[var(--warn)]">8.2%</span>
+</div>
+<div class="h-10 w-full flex items-end gap-1">
+<div class="w-1 bg-[var(--muted)] h-[30%] opacity-30 rounded-t-sm"></div>
+<div class="w-1 bg-[var(--muted)] h-[35%] opacity-40 rounded-t-sm"></div>
+<div class="w-1 bg-[var(--muted)] h-[32%] opacity-30 rounded-t-sm"></div>
+<div class="w-1 bg-[var(--muted)] h-[40%] opacity-50 rounded-t-sm"></div>
+<div class="w-1 bg-[var(--muted)] h-[45%] opacity-60 rounded-t-sm"></div>
+<div class="w-1 bg-[var(--muted)] h-[50%] opacity-70 rounded-t-sm"></div>
+<div class="w-1 bg-[var(--muted)] h-[48%] opacity-60 rounded-t-sm"></div>
+<div class="w-1 bg-[var(--muted)] h-[55%] opacity-80 rounded-t-sm"></div>
+<div class="w-1 bg-[var(--muted)] h-[60%] opacity-90 rounded-t-sm"></div>
+<div class="w-1 bg-[var(--warn)] h-[75%] rounded-t-sm shadow-[0_0_5px_var(--warn)]"></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="flex-1 overflow-y-auto custom-scrollbar p-8 relative timeline-line">
+<div class="relative pl-12 mb-12">
+<div class="absolute left-0 w-12 flex justify-center">
+<div class="w-4 h-4 rounded-full bg-[var(--accent)] border-4 border-[var(--bg)] z-10 shadow-[0_0_10px_var(--accent)]"></div>
+</div>
+<div class="mb-2">
+<span class="text-[var(--accent)] font-bold text-sm tracking-widest mono uppercase">Today • CURRENT ADMISSION</span>
+</div>
+<div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+<div class="p-5 rounded-xl border border-[var(--card-lab)] bg-[var(--surface)] relative overflow-hidden group hover:border-l-8 transition-all">
+<div class="absolute top-0 right-0 px-3 py-1 bg-[var(--card-lab)] text-[var(--bg)] font-bold text-[10px] rounded-bl-lg uppercase mono">Lab Results</div>
+<div class="flex gap-4 items-center mb-4">
+<div class="w-10 h-10 rounded-lg bg-[var(--card-lab)]/10 text-[var(--card-lab)] flex items-center justify-center">
+<span class="material-symbols-outlined">science</span>
+</div>
+<div>
+<h3 class="text-white font-bold text-base">Cardiac Panel</h3>
+<p class="text-[var(--muted)] text-xs mono">14:30 EST • STAT</p>
+</div>
+</div>
+<div class="space-y-3">
+<div class="flex justify-between items-center pb-2 border-b border-[var(--border)]/50">
+<span class="text-sm text-[var(--text)]">Troponin I</span>
+<div class="text-right">
+<div class="text-[var(--warn)] font-bold mono">0.12 ng/mL</div>
+<div class="text-[9px] text-[var(--muted)] uppercase">High (Ref &lt;0.04)</div>
+</div>
+</div>
+<div class="flex justify-between items-center pb-2 border-b border-[var(--border)]/50">
+<span class="text-sm text-[var(--text)]">D-Dimer</span>
+<div class="text-right">
+<div class="text-[var(--warn)] font-bold mono">750 ng/mL</div>
+<div class="text-[9px] text-[var(--muted)] uppercase">High (Ref &lt;500)</div>
+</div>
+</div>
+<div class="mt-2 pt-2">
+<p class="text-[10px] text-[var(--muted)] mono mb-1 uppercase">Troponin Trend (4hrs)</p>
+<svg class="w-full h-8 sparkline" preserveAspectRatio="none" viewBox="0 0 100 20">
+<path d="M0 18 L20 18 L40 15 L60 10 L80 5 L100 2" fill="none" stroke="var(--warn)" stroke-width="2"></path>
+</svg>
+</div>
+</div>
+</div>
+<div class="p-5 rounded-xl border border-[var(--card-med)] bg-[var(--surface)] relative overflow-hidden group hover:border-l-8 transition-all">
+<div class="absolute top-0 right-0 px-3 py-1 bg-[var(--card-med)] text-white font-bold text-[10px] rounded-bl-lg uppercase mono">Active Meds</div>
+<div class="flex gap-4 items-center mb-4">
+<div class="w-10 h-10 rounded-lg bg-[var(--card-med)]/10 text-[var(--card-med)] flex items-center justify-center">
+<span class="material-symbols-outlined">pill</span>
+</div>
+<div>
+<h3 class="text-white font-bold text-base">Medication Timeline</h3>
+<p class="text-[var(--muted)] text-xs mono">Last 24 Hours</p>
+</div>
+</div>
+<div class="space-y-4">
+<div>
+<div class="flex justify-between text-xs mb-1">
+<span class="text-white font-medium">Metformin 500mg</span>
+<span class="text-[var(--muted)] mono">Held</span>
+</div>
+<div class="h-2 w-full bg-[var(--surface-hover)] rounded-full relative">
+<div class="absolute left-0 top-0 bottom-0 w-[60%] bg-[var(--muted)] opacity-30 rounded-l-full gantt-bar"></div>
+<div class="absolute left-[60%] top-[-4px] bottom-[-4px] w-1 bg-[var(--warn)]"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between text-xs mb-1">
+<span class="text-white font-medium">Aspirin 81mg</span>
+<span class="text-[var(--accent3)] mono">Active</span>
+</div>
+<div class="h-2 w-full bg-[var(--surface-hover)] rounded-full relative">
+<div class="absolute left-0 top-0 bottom-0 w-full bg-[var(--accent3)] opacity-60 rounded-full gantt-bar"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between text-xs mb-1">
+<span class="text-white font-medium">Nitroglycerin</span>
+<span class="text-[var(--accent2)] mono">PRN Used</span>
+</div>
+<div class="h-2 w-full bg-[var(--surface-hover)] rounded-full relative">
+<div class="absolute left-[80%] top-0 bottom-0 w-[5%] bg-[var(--accent2)] rounded-sm gantt-bar" title="14:00"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="relative pl-12 mb-12">
+<div class="absolute left-0 w-12 flex justify-center">
+<div class="w-3 h-3 rounded-full bg-[var(--border)] border border-[var(--muted)] z-10 bg-[var(--bg)]"></div>
+</div>
+<div class="mb-4">
+<span class="text-[var(--muted)] font-bold text-xs tracking-widest mono uppercase">November 2023 • 8 Months Ago</span>
+</div>
+<div class="grid grid-cols-1 gap-4">
+<div class="p-5 rounded-xl border border-[var(--card-encounter)] bg-[var(--bg)] bg-opacity-40 hover:bg-[var(--surface)] transition-colors">
+<div class="flex justify-between items-start">
+<div class="flex gap-4">
+<div class="w-10 h-10 rounded-lg bg-[var(--card-encounter)]/10 text-[var(--card-encounter)] flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined">local_hospital</span>
+</div>
+<div>
+<h3 class="text-white font-bold text-base">ED Visit - Chest Pain</h3>
+<p class="text-[var(--muted)] text-sm mt-1">Provider: Dr. A. Smith • Duration: 6h</p>
+<p class="text-[var(--text)] text-sm mt-2 font-light">
+                                            Patient presented with palpitations. ECG showed sinus tachycardia. Troponin negative. Discharged with Holter monitor.
+                                        </p>
+<div class="flex gap-2 mt-3">
+<span class="px-2 py-1 rounded bg-[var(--surface)] border border-[var(--border)] text-[10px] text-[var(--muted)] mono">ICD-10: R07.9</span>
+<span class="px-2 py-1 rounded bg-[var(--surface)] border border-[var(--border)] text-[10px] text-[var(--muted)] mono">CPT: 99284</span>
+</div>
+</div>
+</div>
+<div class="text-right shrink-0">
+<span class="block text-[var(--muted)] text-xs mono">11/15/23</span>
+<span class="inline-block mt-2 px-2 py-0.5 rounded text-[10px] bg-green-900/20 text-green-400 border border-green-900/40 font-bold">DISCHARGED</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="relative pl-12 mb-12">
+<div class="absolute left-0 w-12 flex justify-center">
+<div class="w-3 h-3 rounded-full bg-[var(--border)] border border-[var(--muted)] z-10 bg-[var(--bg)]"></div>
+</div>
+<div class="mb-4">
+<span class="text-[var(--muted)] font-bold text-xs tracking-widest mono uppercase">June 2021 • 3 Years Ago</span>
+</div>
+<div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+<div class="p-5 rounded-xl border border-[var(--card-rad)] bg-[var(--bg)] bg-opacity-40 hover:bg-[var(--surface)] transition-colors">
+<div class="flex gap-4 items-start">
+<div class="w-10 h-10 rounded-lg bg-[var(--card-rad)]/10 text-[var(--card-rad)] flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined">radiology</span>
+</div>
+<div class="flex-1">
+<div class="flex justify-between">
+<h3 class="text-white font-bold text-base">CT Chest w/ Contrast</h3>
+<span class="text-[var(--muted)] text-xs mono">06/12/21</span>
+</div>
+<p class="text-[var(--text)] text-sm mt-2 font-light">
+                                        Negative for PE. Mild atelectasis in left lower lobe. No acute osseous abnormality.
+                                    </p>
+<div class="mt-3">
+<button class="text-[var(--accent)] text-xs flex items-center gap-1 hover:underline">
+<span class="material-symbols-outlined text-sm">visibility</span> View Image
+                                        </button>
+</div>
+</div>
+</div>
+</div>
+<div class="p-5 rounded-xl border border-[var(--card-encounter)] bg-[var(--bg)] bg-opacity-40 hover:bg-[var(--surface)] transition-colors">
+<div class="flex gap-4 items-start">
+<div class="w-10 h-10 rounded-lg bg-[var(--card-encounter)]/10 text-[var(--card-encounter)] flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined">stethoscope</span>
+</div>
+<div class="flex-1">
+<div class="flex justify-between">
+<h3 class="text-white font-bold text-base">Cardiology Consult</h3>
+<span class="text-[var(--muted)] text-xs mono">06/13/21</span>
+</div>
+<p class="text-[var(--text)] text-sm mt-2 font-light">
+                                        Dr. Patel. Started on Metformin. Lifestyle modification counseling for HTN.
+                                    </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="relative pl-12 mb-12">
+<div class="absolute left-0 w-12 flex justify-center">
+<div class="w-3 h-3 rounded-full bg-[var(--border)] border border-[var(--muted)] z-10 bg-[var(--bg)]"></div>
+</div>
+<div class="mb-4">
+<span class="text-[var(--muted)] font-bold text-xs tracking-widest mono uppercase">March 2019 • 5 Years Ago</span>
+</div>
+<div class="grid grid-cols-1 gap-4">
+<div class="p-5 rounded-xl border border-[var(--warn)] bg-[var(--bg)] bg-opacity-40 hover:bg-[var(--surface)] transition-colors opacity-70 hover:opacity-100">
+<div class="flex justify-between items-start">
+<div class="flex gap-4">
+<div class="w-10 h-10 rounded-lg bg-[var(--warn)]/10 text-[var(--warn)] flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined">warning</span>
+</div>
+<div>
+<h3 class="text-white font-bold text-base">Adverse Drug Reaction</h3>
+<p class="text-[var(--muted)] text-sm mt-1">Inpatient Stay</p>
+<p class="text-[var(--text)] text-sm mt-2 font-light">
+                                       Heparin-Induced Thrombocytopenia (HIT) suspected. Platelet count dropped 50%. Heparin discontinued.
+                                   </p>
+</div>
+</div>
+<div class="text-right shrink-0">
+<span class="block text-[var(--muted)] text-xs mono">03/10/19</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+</div>
+<div class="fixed inset-0 pointer-events-none z-0">
+<div class="absolute top-0 left-0 w-full h-full opacity-[0.03]" style="background-image: linear-gradient(var(--accent) 1px, transparent 1px), linear-gradient(90deg, var(--accent) 1px, transparent 1px); background-size: 50px 50px;"></div>
+<div class="absolute -top-1/4 -right-1/4 w-[600px] h-[600px] bg-[var(--accent)] opacity-10 blur-[120px] rounded-full"></div>
+<div class="absolute -bottom-1/4 -left-1/4 w-[600px] h-[600px] bg-[var(--accent2)] opacity-10 blur-[120px] rounded-full"></div>
+</div>
+
+</body></html>

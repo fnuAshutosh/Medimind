@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MediMind AI Agent Session Trace</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&amp;family=DM+Sans:ital,wght@0,300;0,400;0,600;0,700;1,300&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style type="text/tailwindcss">
+        :root {
+            --bg: #050c14;
+            --surface: #0a1628;
+            --surface-hover: #0f2040;
+            --border: #1a3a5c;
+            --accent: #00d4ff;
+            --accent-glow: rgba(0, 212, 255, 0.3);
+            --accent2: #7b4fff;
+            --accent3: #00ff9d;
+            --warn: #ff6b35;
+            --pink: #ff00ff;
+            --text: #e2eaf4;
+            --muted: #5a7a99;
+            --white: #ffffff;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+        }
+        .mono { font-family: 'Space Mono', monospace; }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; height: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: var(--bg); }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+        .glass-panel {
+            background: rgba(10, 22, 40, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+        }
+        .gradient-border {
+            position: relative;
+        }
+        .gradient-border::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 0.5;
+        }
+        .live-indicator {
+            width: 8px; height: 8px;
+            background: var(--accent3);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--accent3);
+        }
+        .agent-pill {
+            @apply px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider mono;
+        }.swimlane-row {
+            min-height: 180px;
+            position: relative;
+        }
+        .swimlane-row::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 50%; right: 0;
+            height: 1px;
+            background: rgba(26, 58, 92, 0.3);
+            z-index: 0;
+            border-bottom: 1px dashed var(--border);
+        }
+        .trace-node {
+            position: relative;
+            z-index: 1;
+            transition: all 0.2s ease;
+        }
+        .trace-node:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px -10px rgba(0, 212, 255, 0.2);
+        }
+        .connection-line {
+            position: absolute;
+            height: 2px;
+            background: var(--muted);
+            opacity: 0.2;
+            z-index: 0;
+            top: 50%;
+        }
+        .json-block {
+            font-family: 'Space Mono', monospace;
+            font-size: 11px;
+            line-height: 1.4;
+        }
+        .syntax-key { color: var(--accent); }
+        .syntax-string { color: var(--accent3); }
+        .syntax-number { color: var(--warn); }
+        .syntax-boolean { color: var(--accent2); }.path-triage { border-color: var(--accent3); box-shadow: 0 0 10px rgba(0, 255, 157, 0.1); }
+        .path-diagnosis { border-color: var(--accent2); box-shadow: 0 0 10px rgba(123, 79, 255, 0.1); }
+        .path-care { border-color: var(--pink); box-shadow: 0 0 10px rgba(255, 0, 255, 0.1); }
+    </style>
+</head>
+<body class="h-screen flex overflow-hidden">
+<aside class="w-72 flex flex-col border-r border-[var(--border)] glass-panel z-20 shrink-0">
+<div class="p-6 gradient-border">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 bg-gradient-to-br from-[var(--accent)] to-[var(--accent2)] rounded-lg flex items-center justify-center text-white font-bold text-xl">M</div>
+<div>
+<h1 class="text-white font-bold tracking-tight text-lg leading-tight">MediMind</h1>
+<p class="text-[var(--accent)] text-[10px] uppercase tracking-[0.2em] font-light">Agentic Intelligence</p>
+</div>
+</div>
+</div>
+<nav class="flex-1 px-4 py-6 space-y-2">
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-[var(--muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)] transition-all" href="#">
+<span class="material-symbols-outlined text-xl">clinical_notes</span>
+<span class="font-semibold text-sm">Patient Queue</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg bg-[var(--surface-hover)] text-[var(--accent)] border border-[var(--accent-glow)]" href="#">
+<span class="material-symbols-outlined text-xl">schema</span>
+<span class="font-semibold text-sm">Session Traces</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-[var(--muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)] transition-all" href="#">
+<span class="material-symbols-outlined text-xl">analytics</span>
+<span class="font-semibold text-sm">Analytics</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-[var(--muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)] transition-all" href="#">
+<span class="material-symbols-outlined text-xl">history</span>
+<span class="font-semibold text-sm">History</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-[var(--muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)] transition-all" href="#">
+<span class="material-symbols-outlined text-xl">settings</span>
+<span class="font-semibold text-sm">Settings</span>
+</a>
+</nav>
+<div class="p-4 border-t border-[var(--border)] bg-[var(--bg)] bg-opacity-50">
+<div class="flex items-center justify-between mb-4">
+<div class="flex items-center gap-2">
+<div class="live-indicator"></div>
+<span class="text-[11px] font-bold uppercase tracking-widest text-[var(--muted)]">Live Feed</span>
+</div>
+<span class="text-[10px] mono text-[var(--accent)]">46ms latency</span>
+</div>
+<div class="space-y-3 h-48 overflow-y-auto custom-scrollbar text-[11px] mono">
+<div class="text-[var(--accent3)] opacity-80">
+<span class="text-[var(--muted)]">[14:22:01]</span> TriageAgent: Risk 0.87 for John Doe (ID: 442)
+                </div>
+<div class="text-[var(--accent2)] opacity-80">
+<span class="text-[var(--muted)]">[14:22:04]</span> DiagnosisAgent: Scanning BioBERT...
+                </div>
+<div class="text-[var(--accent)] opacity-80">
+<span class="text-[var(--muted)]">[14:22:08]</span> RAG Engine: Pulmonary Embolism evidence 92%
+                </div>
+<div class="text-[var(--text)] opacity-60">
+<span class="text-[var(--muted)]">[14:22:12]</span> CareCoord: Drafting SOAP for review
+                </div>
+<div class="text-[var(--warn)] opacity-80">
+<span class="text-[var(--muted)]">[14:22:15]</span> Alert: Metformin conflict detected
+                </div>
+</div>
+</div>
+</aside>
+<div class="flex-1 flex flex-col relative overflow-hidden bg-[var(--bg)]">
+<header class="h-20 flex items-center justify-between px-8 border-b border-[var(--border)] glass-panel shrink-0 z-10">
+<div class="flex items-center gap-6">
+<div>
+<div class="flex items-center gap-3">
+<h2 class="text-white text-xl font-bold tracking-tight">Trace: #TR-8849-JD</h2>
+<span class="px-2 py-0.5 bg-[var(--accent3)]/10 text-[var(--accent3)] rounded text-[10px] font-bold mono tracking-widest border border-[var(--accent3)]/20">COMPLETED</span>
+</div>
+<p class="text-[var(--muted)] text-xs mono mt-1">Session: John Doe (58M) • 14:22:01 EST</p>
+</div>
+</div>
+<div class="flex items-center gap-8">
+<div class="flex gap-6 text-right border-r border-[var(--border)] pr-8">
+<div>
+<div class="text-[var(--text)] font-bold mono text-sm">46.2s</div>
+<div class="text-[var(--muted)] text-[10px] font-bold uppercase tracking-wider">Total Duration</div>
+</div>
+<div>
+<div class="text-[var(--accent)] font-bold mono text-sm">1,420</div>
+<div class="text-[var(--muted)] text-[10px] font-bold uppercase tracking-wider">Tokens Used</div>
+</div>
+<div>
+<div class="text-[var(--warn)] font-bold mono text-sm">0.02%</div>
+<div class="text-[var(--muted)] text-[10px] font-bold uppercase tracking-wider">Error Rate</div>
+</div>
+</div>
+<div class="flex gap-3">
+<button class="flex items-center gap-2 px-3 py-2 bg-[var(--surface)] border border-[var(--border)] rounded text-xs font-semibold hover:border-[var(--accent)] transition-all">
+<span class="material-symbols-outlined text-sm">download</span> JSON Log
+                    </button>
+<button class="flex items-center gap-2 px-3 py-2 bg-[var(--surface)] border border-[var(--border)] rounded text-xs font-semibold hover:border-[var(--accent)] transition-all">
+<span class="material-symbols-outlined text-sm">replay</span> Replay
+                    </button>
+</div>
+</div>
+</header>
+<main class="flex-1 flex flex-col overflow-hidden relative">
+<div class="absolute inset-0 pointer-events-none opacity-[0.05]" style="background-image: radial-gradient(var(--accent) 1px, transparent 1px); background-size: 20px 20px;">
+</div>
+<div class="flex-1 overflow-auto custom-scrollbar p-8 relative">
+<div class="min-w-[1200px] pb-20">
+<div class="flex ml-[180px] mb-4 border-b border-[var(--border)] pb-2 sticky top-0 bg-[var(--bg)] z-10">
+<div class="flex-1 text-[var(--muted)] mono text-[10px]">0s</div>
+<div class="flex-1 text-[var(--muted)] mono text-[10px]">10s</div>
+<div class="flex-1 text-[var(--muted)] mono text-[10px]">20s</div>
+<div class="flex-1 text-[var(--muted)] mono text-[10px]">30s</div>
+<div class="flex-1 text-[var(--muted)] mono text-[10px]">40s</div>
+<div class="w-20 text-[var(--muted)] mono text-[10px]">End</div>
+</div>
+<div class="swimlane-row flex items-center mb-8">
+<div class="w-[180px] shrink-0 pr-6 flex flex-col justify-center text-right z-10">
+<h3 class="text-[var(--accent3)] font-bold text-sm uppercase tracking-wider">Triage Agent</h3>
+<span class="text-[var(--muted)] text-[10px] mono">Model: XGB-Classifier</span>
+</div>
+<div class="flex-1 relative h-32 flex items-center">
+<div class="trace-node absolute left-[2%]" style="width: 200px;">
+<div class="bg-[var(--surface)] border border-[var(--accent3)] rounded-lg p-3 cursor-pointer hover:bg-[var(--surface-hover)]">
+<div class="flex justify-between items-center mb-2">
+<span class="text-[10px] font-bold text-[var(--accent3)] uppercase">Ingest Vitals</span>
+<span class="text-[9px] mono text-[var(--muted)]">120ms</span>
+</div>
+<div class="text-xs text-[var(--text)] mono truncate">Input: JSON payload</div>
+<div class="mt-2 text-[9px] text-[var(--muted)]">Output: Struct Data</div>
+</div>
+</div>
+<svg class="absolute w-full h-full pointer-events-none" style="z-index: 0;">
+<path d="M 220 64 C 240 64, 240 64, 260 64" fill="none" opacity="0.3" stroke="var(--muted)" stroke-dasharray="4 4" stroke-width="1"></path>
+</svg>
+<div class="trace-node absolute left-[20%]" style="width: 220px;">
+<div class="bg-[var(--surface)] border border-[var(--accent3)] rounded-lg p-3 cursor-pointer hover:bg-[var(--surface-hover)] shadow-[0_0_15px_rgba(0,255,157,0.1)]">
+<div class="flex justify-between items-center mb-2">
+<span class="text-[10px] font-bold text-[var(--accent3)] uppercase">Risk Calculation</span>
+<span class="text-[9px] mono text-[var(--muted)]">450ms</span>
+</div>
+<div class="text-xs text-[var(--text)] mono truncate">Tool: RiskEngine_v4</div>
+<div class="mt-2 text-[9px] text-[var(--muted)] flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-[var(--warn)]"></span>
+                                        Output: 0.87 (High)
+                                    </div>
+</div>
+</div>
+</div>
+</div>
+<div class="swimlane-row flex items-center mb-8">
+<div class="w-[180px] shrink-0 pr-6 flex flex-col justify-center text-right z-10">
+<h3 class="text-[var(--accent2)] font-bold text-sm uppercase tracking-wider">Diagnosis Agent</h3>
+<span class="text-[var(--muted)] text-[10px] mono">Model: Meditron-70B</span>
+</div>
+<div class="flex-1 relative h-32 flex items-center">
+<svg class="absolute w-full h-full pointer-events-none" style="top: -90px; z-index: 0; left: 0;">
+<path d="M 450 64 C 500 64, 500 150, 550 150" fill="none" stroke="var(--border)" stroke-width="2"></path>
+</svg>
+<div class="trace-node absolute left-[40%]" style="width: 380px; z-index: 20;">
+<div class="bg-[var(--surface)] border border-[var(--accent2)] rounded-lg p-0 overflow-hidden shadow-[0_0_30px_rgba(123,79,255,0.2)]">
+<div class="bg-[var(--surface-hover)] p-3 border-b border-[var(--border)] flex justify-between items-center">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[var(--accent2)] text-sm">search_check</span>
+<span class="text-xs font-bold text-white uppercase">RAG Knowledge Retrieval</span>
+</div>
+<span class="text-[10px] mono text-[var(--accent)]">Latency: 2400ms</span>
+</div>
+<div class="p-3 bg-[var(--bg)]">
+<div class="text-[10px] uppercase tracking-wider text-[var(--muted)] mb-2 font-bold">Raw Output JSON</div>
+<div class="bg-[#03070c] p-3 rounded border border-[var(--border)] overflow-x-auto custom-scrollbar">
+<pre class="json-block"><span class="text-[var(--muted)]">{</span>
+  <span class="syntax-key">"query_context"</span>: <span class="syntax-string">"pulmonary embolism symptoms"</span>,
+  <span class="syntax-key">"retrieved_chunks"</span>: <span class="syntax-number">5</span>,
+  <span class="syntax-key">"confidence_score"</span>: <span class="syntax-number">0.94</span>,
+  <span class="syntax-key">"sources"</span>: [
+    <span class="syntax-string">"Merck_Manual_2024_PE.pdf"</span>,
+    <span class="syntax-string">"Uptodate_Protocols_v2.1"</span>
+  ],
+  <span class="syntax-key">"biobert_flags"</span>: {
+    <span class="syntax-key">"radiology_match"</span>: <span class="syntax-boolean">true</span>,
+    <span class="syntax-key">"criticality"</span>: <span class="syntax-string">"HIGH"</span>
+  }
+<span class="text-[var(--muted)]">}</span></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="trace-node absolute left-[68%]" style="width: 180px;">
+<div class="bg-[var(--surface)] border border-[var(--accent2)] rounded-lg p-3 cursor-pointer hover:bg-[var(--surface-hover)] opacity-60 hover:opacity-100">
+<div class="flex justify-between items-center mb-2">
+<span class="text-[10px] font-bold text-[var(--accent2)] uppercase">Diff. Diagnosis</span>
+<span class="text-[9px] mono text-[var(--muted)]">800ms</span>
+</div>
+<div class="text-xs text-[var(--text)] mono truncate">Tool: Ranker</div>
+<div class="mt-2 text-[9px] text-[var(--muted)]">Output: Top 3 List</div>
+</div>
+</div>
+</div>
+</div>
+<div class="swimlane-row flex items-center">
+<div class="w-[180px] shrink-0 pr-6 flex flex-col justify-center text-right z-10">
+<h3 class="text-[var(--pink)] font-bold text-sm uppercase tracking-wider">CareCoord Agent</h3>
+<span class="text-[var(--muted)] text-[10px] mono">Model: Llama-3-NIM</span>
+</div>
+<div class="flex-1 relative h-32 flex items-center">
+<svg class="absolute w-full h-full pointer-events-none" style="top: -90px; z-index: 0; left: 0;">
+<path d="M 880 64 C 920 64, 920 150, 950 150" fill="none" stroke="var(--border)" stroke-width="2"></path>
+</svg>
+<div class="trace-node absolute left-[82%]" style="width: 200px;">
+<div class="bg-[var(--surface)] border border-[var(--pink)] rounded-lg p-3 cursor-pointer hover:bg-[var(--surface-hover)]">
+<div class="flex justify-between items-center mb-2">
+<span class="text-[10px] font-bold text-[var(--pink)] uppercase">Draft SOAP</span>
+<span class="text-[9px] mono text-[var(--muted)]">1200ms</span>
+</div>
+<div class="text-xs text-[var(--text)] mono truncate">Tool: GenTemplate</div>
+<div class="mt-2 text-[9px] text-[var(--muted)]">Status: Pending Review</div>
+</div>
+</div>
+<div class="trace-node absolute left-[96%]" style="width: 40px; transform: translateX(-100%);">
+<div class="w-8 h-8 rounded-full bg-[var(--accent3)] flex items-center justify-center shadow-[0_0_15px_var(--accent3)] cursor-pointer hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[var(--bg)] text-sm font-bold">check</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="h-48 border-t border-[var(--border)] bg-[var(--surface)] p-6 flex gap-6 shrink-0 z-20">
+<div class="w-1/3 border-r border-[var(--border)] pr-6">
+<h4 class="text-[var(--accent)] text-xs font-bold uppercase tracking-widest mb-4 flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">info</span> Selected Node Details
+                    </h4>
+<div class="space-y-3">
+<div class="flex justify-between border-b border-[var(--border)] pb-2">
+<span class="text-[var(--muted)] text-xs">Node Type</span>
+<span class="text-[var(--text)] text-xs mono">Retrieval / Vector Search</span>
+</div>
+<div class="flex justify-between border-b border-[var(--border)] pb-2">
+<span class="text-[var(--muted)] text-xs">Model</span>
+<span class="text-[var(--text)] text-xs mono">text-embedding-ada-002</span>
+</div>
+<div class="flex justify-between border-b border-[var(--border)] pb-2">
+<span class="text-[var(--muted)] text-xs">Token Usage</span>
+<span class="text-[var(--text)] text-xs mono">450 prompt / 120 completion</span>
+</div>
+</div>
+</div>
+<div class="flex-1">
+<h4 class="text-[var(--muted)] text-xs font-bold uppercase tracking-widest mb-4">Console Output / Logs</h4>
+<div class="font-mono text-[10px] text-[var(--muted)] space-y-1 h-28 overflow-y-auto custom-scrollbar">
+<div class="hover:bg-[var(--surface-hover)] px-2 py-0.5 rounded cursor-pointer">[14:22:04.112] INFO: Connecting to VectorDB (Pinecone)...</div>
+<div class="hover:bg-[var(--surface-hover)] px-2 py-0.5 rounded cursor-pointer text-[var(--text)]">[14:22:04.245] SUCCESS: Connection established. Latency 45ms.</div>
+<div class="hover:bg-[var(--surface-hover)] px-2 py-0.5 rounded cursor-pointer">[14:22:04.250] DEBUG: Embedding generation started for query string.</div>
+<div class="hover:bg-[var(--surface-hover)] px-2 py-0.5 rounded cursor-pointer text-[var(--accent)]">[14:22:05.100] DATA: Retrieved 5 relevant chunks. Similartiy &gt; 0.85.</div>
+<div class="hover:bg-[var(--surface-hover)] px-2 py-0.5 rounded cursor-pointer text-[var(--warn)]">[14:22:05.112] WARN: One source flagged as deprecated (Protocol v1.9).</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+<div class="fixed inset-0 pointer-events-none z-0">
+<div class="absolute -top-1/4 -right-1/4 w-[600px] h-[600px] bg-[var(--accent)] opacity-5 blur-[120px] rounded-full"></div>
+<div class="absolute bottom-0 left-0 w-[800px] h-[600px] bg-[var(--surface)] opacity-90 blur-[100px] rounded-full"></div>
+</div>
+
+</body></html>
